@@ -380,7 +380,7 @@ TDD per the global rules. Every cell that claims sheepr **catches** something ha
 | Linux arm64 / amd64, default container, not PID 1 | Docker Desktop |
 | Linux as PID 1, and under `--init` | Docker Desktop |
 | Alpine (musl) and Debian (glibc) | Docker Desktop |
-| Linux on a real host | the Hetzner box as `ghrunner` (it shares the host with EOS: no stress without asking) |
+| Linux on a real host | a Linux server or VM |
 | gVisor, WSL, rootless Docker, old seccomp | unverified; the pidfd fallback covers them |
 
 **Distribution cell:** a browser download of the release binary runs (Gatekeeper quarantine).
