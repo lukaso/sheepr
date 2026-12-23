@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sign, notarize and staple the macOS release (PHASE3.md S2). Called by `release.sh build --sign`,
+# Sign, notarize and staple the macOS release. Called by `release.sh build --sign`,
 # and directly by the dry cells (tests/dist/t_sign.sh). Never call it directly otherwise: it signs
 # with the Developer ID without a prompt (as `release.sh build --sign` does, through it); the
 # notarized build's gate is the notary keychain's password, asked for at the unlock.
@@ -121,7 +121,7 @@ unlock() { # what-was-sent
 
 if [ $notarize = yes ]; then
   k=$HOME/$SR_NOTARY_KEYCHAIN
-  [ -f "$k" ] || die "no notary keychain at $k: do PHASE3.md D2 step 3 first"
+  [ -f "$k" ] || die "no notary keychain at $k. $SR_NOTARY_SETUP"
 fi
 
 # a control build carries the control marker (bundle.sh says why)

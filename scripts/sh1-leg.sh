@@ -1,5 +1,5 @@
 #!/bin/sh
-# The sh1 leg of ./test-all (PLAN.md cell 29(e), PHASE2.md D8), INSIDE a container whose PID 1 is
+# The sh1 leg of ./test-all, INSIDE a container whose PID 1 is
 # this shell (docker run without --init): a live child of PID 1 and an orphan that PID 1 adopted
 # look the same (both have ppid 1), so `strays` marks them `pid1-child` and `strays --kill` skips
 # them unless named. Control: named with --pid, the child is killed. Exit 0 only if both hold.

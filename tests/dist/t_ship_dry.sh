@@ -1,5 +1,5 @@
 #!/bin/sh
-# The ship plan (PHASE3.md §5): `release.sh __ship-dry vTAG`, ship_run with stand-ins, never `ship`.
+# The ship plan: `release.sh __ship-dry vTAG`, ship_run with stand-ins, never `ship`.
 # The harness:
 #   - git: release.sh's local git calls reach a PATH git shim that skips git's global options, passes
 #     only local subcommands (status show rev-parse worktree tag merge-base config cat-file
@@ -650,7 +650,7 @@ bad=""; for e in publish_dry publish_cask_dry publish_npm_dry ship_dry; do [ "$(
 
 # --- the tag and the out dir: a final tag only; a relative --out made absolute; the lock
 TAG=v0.1.0-rc.1; ship; r=$?; TAG=
-[ $r = 1 ] && [ ! -e "$FX/calls" ] && grep -q 'an rc' "$FX/o" && grep -q 'separate entries' "$FX/o" && [ ! -e "$OUTR" ] && pass "an rc tag: refused, the separate entries named, nothing made" || fail "rc: rc=$r $(tail -1 "$FX/o")"
+[ $r = 1 ] && [ ! -e "$FX/calls" ] && grep -q 'an rc' "$FX/o" && grep -q 'separate entries: build --sign, npm-check, the push of the tag, publish, publish-npm$' "$FX/o" && [ ! -e "$OUTR" ] && pass "an rc tag: refused, the separate entries named, nothing made" || fail "rc: rc=$r $(tail -1 "$FX/o")"
 TAG='v0.1.0;x'; ship; r=$?; TAG=
 [ $r = 1 ] && [ ! -e "$OUTR" ] && pass "a tag off the grammar: refused before any path is made" || fail "bad tag: rc=$r $(tail -1 "$FX/o")"
 mkdir -p "$OUTR/.ship.lock"; echo 99999 > "$OUTR/.ship.lock/pid"; ship; r=$?
@@ -1082,7 +1082,8 @@ ta7 "$OUTR/v0.1.0.ship-next.txt" pull && pass "  the step: the checkout's test-a
 ta7 "$OUTR/v0.1.0.ship-next.txt" pull amd64 && pass "  the steps: test-all pull and test-all amd64, each a line of its own; each runs as printed (sh, zsh)" || fail "  test-all steps: $(grep 'test-all' "$OUTR/v0.1.0.ship-next.txt" 2>/dev/null | tr '\n' '|')"
 SETX="SR_SHIP_DRY_IDENTITY=$S/docker"; rm -rf "${OUTR:?}"; ship; r=$?; SETX=; pre_row "the signing identity not in the keychain" "signing identity"
 mv "$FX/ghome/Library/Keychains/sheepr-notary.keychain-db" "$FX/kc.away"; rm -rf "${OUTR:?}"; ship; r=$?; mv "$FX/kc.away" "$FX/ghome/Library/Keychains/sheepr-notary.keychain-db"
-pre_row "no notary keychain" "D2"
+pre_row "no notary keychain" "no notary keychain at"
+notary_steps "$FX/o" && notary_steps "$OUTR/v0.1.0.ship-next.txt" && pass "  the steps: the commands that make one, in the output and in the next file" || fail "  notary steps: $(grep -A5 'notary keychain' "$FX/o" | tr '\n' '|')"
 # A7: a finished build of this tag and commit: its checks instead of the preconditions
 rm -rf "${OUTR:?}"; mkbuild "$OUTR/v0.1.0" v0.1.0 "$C"; ship; r=$?
 reached_end3 && ! grep -q -e '^docker' -e '^identity' "$FX/calls" && pass "a finished build in the out dir: checked, the preconditions not asked" || fail "finished build: $(lastline)"
@@ -3087,8 +3088,8 @@ rm -rf "${OUTR:?}"; : > "$FX/relsfail"; ship; r=$?; rm -f "$FX/relsfail"
 grep -q 'cannot tell whether anything is public' "$NF" && grep -qx 'This run made nothing public.' "$NF" && endsfix "$NF" && pass "A4 unreadable: 'cannot tell', this run made nothing public; when the cause is fixed, run ship again" || fail "A4 unreadable: $(tr '\n' '|' < "$NF")"
 g push -q --no-follow-tags origin "$T:refs/tags/v0.1.0" || exit 3
 rm -rf "${OUTR:?}"; ship; r=$?
-grep -qx 'ship does not continue a release of which anything is public.' "$NF" && grep -q 'separate steps of PHASE3.md §5: build --sign, npm-check' "$NF" && ! grep -q 'Never rebuild' "$NF" \
-  && pass "A4, no build: the separate steps of §5" || fail "A4 no build: $(tr '\n' '|' < "$NF")"
+grep -qx 'ship does not continue a release of which anything is public.' "$NF" && grep -qx 'Continue with the separate steps: build --sign, npm-check, the push, publish, publish-npm.' "$NF" && ! grep -q 'Never rebuild' "$NF" \
+  && pass "A4, no build: the separate steps, named" || fail "A4 no build: $(tr '\n' '|' < "$NF")"
 g push -q --no-follow-tags origin "$T:refs/tags/v0.1.0" || exit 3
 rm -rf "${OUTR:?}"; mkbuild "$OUTR/v0.1.0" v0.1.0 "$C"; ship; r=$?
 grep -q "^Never rebuild it: continue from $OUTR/v0.1.0" "$NF" && grep -qx "  sh '$REPO/scripts/release.sh' npm-check --out '$OUTR' v0.1.0" "$NF" && pass "A4, this build in the out dir: never rebuild, continue from it" || fail "A4 with build: $(tr '\n' '|' < "$NF")"
@@ -3306,9 +3307,9 @@ g checkout -q "$br" && g update-ref refs/tags/v0.1.0 "$T" && [ "$(g rev-parse v0
 rm -rf "${OUTR:?}"
 
 # --- the docs: a pushed tag is never deleted (no `push --delete`, `push -d` or deletion refspec
-# `:refs/tags/` in PHASE3.md, README.md or release.sh)
+# `:refs/tags/` in README.md or release.sh)
 tagdel() { grep -n -E -e 'push +(--delete|-d)( |$)' -e '(^|[] "'"'"'`(])\+?:refs/tags/' "$@"; }
-[ -z "$(tagdel "$SR_ROOT/PHASE3.md" "$SR_ROOT/README.md" "$RS")" ] && pass "no tag deletion in PHASE3.md, README.md or release.sh" || fail "tag deletion: $(tagdel "$SR_ROOT/PHASE3.md" "$SR_ROOT/README.md" "$RS" | cut -c1-120 | tr '\n' '|')"
+[ -z "$(tagdel "$SR_ROOT/README.md" "$RS")" ] && pass "no tag deletion in README.md or release.sh" || fail "tag deletion: $(tagdel "$SR_ROOT/README.md" "$RS" | cut -c1-120 | tr '\n' '|')"
 printf '%s\n' 'delete it with `git push --delete origin v0.1.0`' '  git push -d origin v0.1.0' '  git push origin :refs/tags/v0.1.0' > "$FX/planted.md"
 [ "$(tagdel "$FX/planted.md" | grep -c .)" = 3 ] && pass "control: the three planted deletions are caught" || fail "control: caught $(tagdel "$FX/planted.md" | grep -c .) of 3"
 printf '%s\n' '  set -- "$tagobj:refs/tags/$tag"' > "$FX/planted.md"; [ -z "$(tagdel "$FX/planted.md")" ] && pass "control: a push refspec of the tag object is not a deletion" || fail "control: the push refspec is counted"

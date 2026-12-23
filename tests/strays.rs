@@ -1,4 +1,4 @@
-//! Phase-2 P7: `sheepr strays` and `strays --kill` (PLAN.md §3.0, PHASE2.md D8).
+//! Phase-2 P7: `sheepr strays` and `strays --kill`.
 //!
 //! `strays` reads every process of this user, so every cell filters with `--cmd <word>`, a word
 //! unique to the cell that is in the scratch path of every process it built; `--kill` then
@@ -155,7 +155,7 @@ fn strays(args: &[&str], env: &[(&str, &str)]) -> Out {
 }
 
 /// The `--pid PID:ID` arguments that name this cell's rows marked `pid1-child` (a Linux container
-/// whose PID 1 is not an OS init: `--kill` skips them unless named, PHASE2.md D9).
+/// whose PID 1 is not an OS init: `--kill` skips them unless named).
 fn named_if_pid1_child(word: &str) -> Vec<String> {
     let o = strays(&["--json", "--cmd", word], &[]);
     let mut v = Vec::new();
@@ -357,7 +357,7 @@ fn strays_kill_checks_the_identity_it_listed() {
     assert_eq!(o.code, Some(1), "{}", o.err);
 }
 
-/// The wall control for strays (PHASE2.md §0.1): an untagged stray that matches the filter gets
+/// The wall control for strays: an untagged stray that matches the filter gets
 /// `withheld` from `--kill` (its counter stays 0, a `withheld` line names it).
 #[test]
 fn strays_kill_turns_the_latch_on() {

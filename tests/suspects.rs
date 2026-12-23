@@ -1,4 +1,4 @@
-//! Phase-2 P6: suspects in `sheepr kill <pid>` and `sheepr ps` (PLAN.md §3.0, PHASE2.md D7).
+//! Phase-2 P6: suspects in `sheepr kill <pid>` and `sheepr ps`.
 //!
 //! Every tree is built by the fixture in a session and group the test made (`new-session`), so a
 //! suspect rule that widens reaches only this cell's processes, never the test runner's session.
@@ -8,7 +8,7 @@
 //! The tree (`suspect-tree`): an orphan started before the target (`early`), the target (`t`), an
 //! orphan of the target that stays in its session (`g`, a suspect) with a child (`gc`, under a
 //! suspect: listed and killed with it), one in a session of its own (`g2`: no suspect; on macOS
-//! its `puniq` alone is no link, PHASE2.md D9), the same but responsible for itself (`g3`,
+//! its `puniq` alone is no link), the same but responsible for itself (`g3`,
 //! macOS), a non-orphan started after the target (`n`), and the session leader (`leader`). Each
 //! counts its signals in `<name>.sig`.
 
@@ -305,7 +305,7 @@ fn a_live_jobs_root_in_the_session_is_no_suspect() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The wall control for suspects (PHASE2.md §0.1): the suspect is untagged; `kill
+/// The wall control for suspects: the suspect is untagged; `kill
 /// --include-suspects` turns the latch on before it adds the first suspect, so the door withholds
 /// every signal to it (its counter stays 0, a `withheld` line names it).
 #[test]

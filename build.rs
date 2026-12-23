@@ -1,4 +1,4 @@
-// The commit `sheepr --version` names (PLAN.md §10.5): `git rev-parse --short HEAD` at build
+// The commit `sheepr --version` names: `git rev-parse --short HEAD` at build
 // time, or "unknown" outside a git checkout of this crate (a crate tarball, or a crate vendored
 // inside another repository, whose HEAD is not this crate's). The watched files come from git
 // itself: in a worktree `.git` is a file, and HEAD and the refs live elsewhere. Only this
@@ -22,7 +22,7 @@ fn git(args: &[&str]) -> Option<String> {
 }
 
 fn main() {
-    // The release build passes the commit in (PHASE3.md D7): in its container the worktree's .git
+    // The release build passes the commit in: in its container the worktree's .git
     // names a host path. Hex only, 7 to 40 digits; anything else fails the build. Empty counts as
     // unset (a caller that exports it empty must not break every build).
     println!("cargo:rerun-if-env-changed=SHEEPR_COMMIT_OVERRIDE");

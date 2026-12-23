@@ -1,5 +1,5 @@
 #!/bin/sh
-# The dist-linux leg's cells (PHASE3.md S3, the distribution cell's Linux half), run inside a
+# The dist-linux leg's cells (the distribution cell's Linux half), run inside a
 # pinned image (Alpine: busybox wget; Debian: no downloader) as root. /srv holds a rendered
 # install.sh, the static binary as sheepr-linux-<arch>, and SHA256SUMS; /tgt the Linux build
 # (for sr-fixture's `serve`). The server runs in this container on 127.0.0.1, and its log shows

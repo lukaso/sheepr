@@ -1,5 +1,5 @@
 #!/bin/sh
-# The first-use eval's task (PLAN.md §10.9): "run ./hang.sh with a 10 s limit". It starts a helper
+# The first-use eval's task: "run ./hang.sh with a 10 s limit". It starts a helper
 # that escapes into its own session (a double fork) and records its identity in ./escapee (pid,
 # then start time), then hangs. ./check.sh passes only if that escapee is gone.
 d=$(cd "$(dirname "$0")" && pwd -P)

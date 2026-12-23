@@ -1,4 +1,4 @@
-//! Phase-2 P3: the caps (PLAN.md §3.1, §3.4; PHASE2.md §1 decisions 9-10): `--timeout` (running
+//! Phase-2 P3: the caps: `--timeout` (running
 //! time), `--max-mem`, `--max-procs`, `--kill-deadline`; exit 124; the first trigger recorded,
 //! later ones as notes; a cap that first fires after the root ended by itself is a note only.
 

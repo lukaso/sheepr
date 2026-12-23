@@ -1,5 +1,5 @@
 #!/bin/sh
-# The npm entry for sheepr (PHASE3.md D9). It finds this platform's package and execs its
+# The npm entry for sheepr. It finds this platform's package and execs its
 # executable, so the process you hold is sheepr itself (same pid) and it starts with your signal
 # dispositions, signal mask and environment. It is sh, not node: node resets every signal at start
 # and ignores SIGPIPE, and the job would inherit that. All the work happens in a $( ) subshell, so

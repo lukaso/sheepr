@@ -1,11 +1,11 @@
 #!/bin/sh
-# Make Sheepr.app around a sheepr binary (PHASE3.md S0).
+# Make Sheepr.app around a sheepr binary.
 #
 #   scripts/bundle.sh BINARY OUT-DIR VERSION BUILD-NUMBER [--release-id [--control]]
 #
-# VERSION is X.Y.Z and BUILD-NUMBER a positive integer (PHASE3.md D4: Apple's bundle versions are
+# VERSION is X.Y.Z and BUILD-NUMBER a positive integer (Apple's bundle versions are
 # dotted integers, and plutil does not check them). The bundle ID is com.lukaso.sheepr.dev
-# unless --release-id is given (PHASE3.md D5): only the signing path passes it, and it signs the
+# unless --release-id is given: only the signing path passes it, and it signs the
 # bundle in the same step, under /private/tmp. The bundle is not signed here. --control (with
 # --release-id only) adds the key SheeprControlBuild = true, so a control build's CDHash differs
 # from the release's: the build is reproducible, and a control of the same commit would otherwise
@@ -26,7 +26,7 @@ echo "$build" | grep -Eq '^[1-9][0-9]*$' \
 [ -f "$bin" ] || { echo "bundle.sh: no binary at $bin" >&2; exit 2; }
 
 # an unsigned bundle with the release ID lives only under /private/tmp, which Launch Services does
-# not index (PLAN.md §4.4): the signing path builds and signs it there (PHASE3.md §1.1)
+# not index: the signing path builds and signs it there
 if [ "$id" = com.lukaso.sheepr ]; then
   mkdir -p "$out" || exit 1
   o=$(cd -P "$out" && pwd -P) || exit 1

@@ -1,11 +1,11 @@
-//! `--status-fd N` (PLAN.md §3.1; PHASE2.md §1 decision 8): one JSON line, written once at the
+//! `--status-fd N`: one JSON line, written once at the
 //! end, by the supervisor only (a relay drops the fd), within IDLE and CAP (issue #14). Fields: `v`, `job`, `root` (`exited`,
 //! `signaled`, `not-started`), `root_code`, `root_signal`, `code`, `trigger` (null, `term`,
 //! `timeout`, `cap`; `journal` only under `--require-journal`), `trigger_at` (ms since start), `deadline_missed`, `killed`
 //! (`[{pid, cmd, escaped}]`, escaped: null | `setsid` | `reparented`), `survivors`, `tracking`,
 //! `degraded`, `error`, `error_code`, `error_source`, `notes`. The fd is set CLOEXEC once the
 //! supervisor runs (after the macOS SETEXEC), so the job never holds it. The same record feeds the
-//! kill report on stderr (PLAN.md §10.4).
+//! kill report on stderr.
 //!
 //! Why a run ended (issues #21, #23): ONE setter writes `error`, `error_code` (the errno's name
 //! from crate::steps' table, null without one) and `error_source` (`command`, `resources`,
@@ -117,7 +117,7 @@ impl Status {
         }
     }
 
-    /// The first trigger wins (PLAN.md §3.1 exit-code order); a later, other one is a note.
+    /// The first trigger wins (the exit-code order); a later, other one is a note.
     fn set_trigger(&mut self, t: &'static str) {
         let at = self.start.map_or(0, |st| st.elapsed().as_millis());
         match self.trigger {
@@ -224,7 +224,7 @@ pub fn record_root_end(pid: i32, st: libc::c_int) {
 pub fn root_pid() -> i32 {
     with(|s| s.root_pid)
 }
-/// The first trigger wins (PLAN.md §3.1 exit-code order); a later one is a note.
+/// The first trigger wins (the exit-code order); a later one is a note.
 pub fn set_trigger(t: &'static str) {
     with(|s| s.set_trigger(t));
 }
@@ -275,7 +275,7 @@ pub fn disable() {
     });
 }
 
-/// The kill report (PLAN.md §10.4) for a job whose root ended as `root_status` (None: ended
+/// The kill report for a job whose root ended as `root_status` (None: ended
 /// by a TERM from outside, a cap or the timeout, or under --require-journal a dead journal) and
 /// whose kill ended `clean` (no deadline, no internal error).
 /// Nothing is printed when nothing was killed. `--quiet` keeps only the degraded line.
@@ -593,13 +593,13 @@ fn render(s: &Status, code: i32) -> String {
 mod tests {
     use super::*;
 
-    /// The stated limits (whole-branch review P2-2): the 10 s idle and 30 s cap that README.md,
-    /// CHANGELOG.md and PLAN.md §3.1 state, and the 1 s notice and 10 ms tick slack that PLAN.md
-    /// §3.1 states. tests/status.rs proves the idle end to end with no seam.
+    /// The stated limits (whole-branch review P2-2): the 10 s idle and 30 s cap that README.md
+    /// and CHANGELOG.md state, and the 1 s notice and the 10 ms tick slack.
+    /// tests/status.rs proves the idle end to end with no seam.
     #[test]
     fn the_stated_limits() {
         assert_eq!((IDLE, CAP, NOTICE), (Duration::from_secs(10), Duration::from_secs(30), Duration::from_secs(1)));
-        // PLAN.md §3.1: an EINTR in a window's last 10 ms is the tick, not a signal from outside
+        // An EINTR in a window's last 10 ms is the tick, not a signal from outside
         assert_eq!(TICK_SLACK, Duration::from_millis(10));
     }
 

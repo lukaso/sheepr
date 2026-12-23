@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S2 (and §1.2): scripts/release.sh's checks before any build. `release.sh check vTAG`
+# scripts/release.sh's checks before any build. `release.sh check vTAG`
 # runs only the checks. Refused: a dirty tree, an untracked file, HEAD not on the tag, a missing
 # or malformed tag, a tag whose X.Y.Z is not Cargo.toml's version, a build counter not above the
 # previous tag's (previous = highest tag below, with -rc sorting before the final), a final tag

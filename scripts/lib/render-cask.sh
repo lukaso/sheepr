@@ -1,5 +1,5 @@
 #!/bin/sh
-# Render the Homebrew cask for a release (PHASE3.md S4) from packaging/homebrew/sheepr.rb.in:
+# Render the Homebrew cask for a release from packaging/homebrew/sheepr.rb.in:
 #   render-cask.sh VERSION SHA256 OUT
 # VERSION is X.Y.Z or X.Y.Z-rc.N; SHA256 the macOS archive's (64 lowercase hex digits).
 set -u

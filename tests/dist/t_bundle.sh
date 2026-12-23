@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S0: scripts/bundle.sh makes Sheepr.app. The ID is .dev unless --release-id (then
+# scripts/bundle.sh makes Sheepr.app. The ID is .dev unless --release-id (then
 # the bundle is built only in the fixture dir and never run); the versions are dotted integers
 # (D4); the Info.plist keys of S0; a universal input stays universal; the binary is copied as is.
 set -u
@@ -26,7 +26,7 @@ case $(lipo -archs "$A/Contents/MacOS/sheepr" 2>/dev/null) in *x86_64*arm64*|*ar
 "$B" "$FX/bin" "$FX/rel" 0.1.0 7 --release-id >/dev/null 2>&1 || fail "bundle.sh --release-id failed"
 [ "$(key "$FX/rel/Sheepr.app" CFBundleIdentifier)" = com.lukaso.sheepr ] && pass "release ID with the flag" || fail "no release ID with the flag"
 [ -z "$(key "$FX/rel/Sheepr.app" SheeprControlBuild)" ] && pass "no control marker without --control" || fail "a control marker without --control"
-# the control build's marker (PHASE3.md S2, the control mode): its Info.plist, and so its CDHash, differ
+# the control build's marker (the control mode): its Info.plist, and so its CDHash, differ
 "$B" "$FX/bin" "$FX/ctl" 0.1.0 7 --release-id --control >/dev/null 2>&1 || fail "bundle.sh --release-id --control failed"
 [ "$(key "$FX/ctl/Sheepr.app" SheeprControlBuild)" = true ] && pass "the control marker with --control" || fail "no control marker with --control: '$(key "$FX/ctl/Sheepr.app" SheeprControlBuild)'"
 # the mechanism: the same binary, ad-hoc signed (no identity, nothing run), gets another CDHash

@@ -1,5 +1,5 @@
 #!/bin/sh
-# scripts/lib/notify.sh KEY TAG (the ship plan's notifications; PHASE3.md D2 step 3): the text comes
+# scripts/lib/notify.sh KEY TAG (the ship plan's notifications): the text comes
 # from a fixed table by KEY, with the tag in it, and nothing else; osascript gets it after `--` (so a
 # text can never be read as AppleScript); notify.sh always exits 0. Every call here runs in dry mode
 # (SR_NOTIFY_OSASCRIPT names a recording stand-in) and inside the no-osascript wall (lib.sh), so no

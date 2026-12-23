@@ -1,4 +1,4 @@
-//! Process identity that survives pid reuse (PLAN.md §3.2, §3.3): the macOS uniqueid (a
+//! Process identity that survives pid reuse: the macOS uniqueid (a
 //! 64-bit counter from boot, never reused within a boot), or the Linux start time (clock ticks
 //! since boot, from /proc/<pid>/stat field 22). None = gone, or not readable.
 

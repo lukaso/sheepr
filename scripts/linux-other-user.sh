@@ -65,7 +65,7 @@ rc=0
 for b in $bins; do
   # a shell of `sd` stays as the test binary's parent (it does not exec it): a cell that walks
   # its own ancestors needs one of its own user above it
-  # through the cargo runner, as cargo test would (PHASE2.md §0.4: the test environment)
+  # through the cargo runner, as cargo test would (the test environment)
   # the shared leg tag (and the planted journals) only for the sweep binary: every other binary
   # keeps a tag of its own, so the wall still keeps it off the planted decoy
   case $(basename "$b") in sweep-*) extra="SR_PLANTED=$PLANTED SHEEPR_LEG_TAG=$LEGTAG" ;; *) extra="SR_NOTHING=1" ;; esac

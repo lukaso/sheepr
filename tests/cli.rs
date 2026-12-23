@@ -47,7 +47,7 @@ fn a_missing_command_exits_127() {
     assert_eq!(run_bounded(&["run", "--", "/nonexistent/x"], Duration::from_secs(5)), 127);
 }
 
-/// PLAN.md §3.1 "at most one re-exec attempt": with the responsibility SPI answering "no
+/// At most one re-exec attempt: with the responsibility SPI answering "no
 /// fact" (debug-only seam), the self re-exec never takes effect. sheepr must fall back and
 /// finish, not re-exec forever.
 #[cfg(target_os = "macos")]
@@ -79,8 +79,8 @@ fn a_failing_self_reexec_falls_back_instead_of_looping() {
     assert!(degraded, "control: the fallback (degraded tracking) was not taken");
 }
 
-// ---- cell 23 (PLAN.md §3.1): the root gets the caller's signal state ------------------
-// (SIGCHLD excepted: the root always gets it at default; see PLAN.md §3.1)
+// ---- cell 23: the root gets the caller's signal state ------------------
+// (SIGCHLD excepted: the root always gets it at default; src/main.rs says why)
 
 /// Run `script` under `sh -c`, with the given signals ignored by the caller, then
 /// `exec sheepr run -- sh -c <inner>`. Returns (exit code, stderr).
@@ -243,7 +243,7 @@ fn a_closed_stderr_does_not_turn_an_error_into_a_crash() {
     // SIGPIPE, which is correct); ignore it explicitly so the write returns EPIPE instead
     use std::os::unix::process::CommandExt;
     let st = unsafe {
-        // a `run` usage error (125; a non-subcommand is 2 since PLAN §10.5, P9)
+        // a `run` usage error (125; a non-subcommand is 2)
         Command::new(sheepr())
             .args(["run", "--bogus", "--", "/usr/bin/true"])
             .stderr(stderr)
@@ -380,7 +380,7 @@ fn wait_until(what: &str, mut cond: impl FnMut() -> bool) {
     }
 }
 
-/// PLAN.md §3.1: TERM to sheepr ends the job. The root and an escapee are gone, and
+/// TERM to sheepr ends the job. The root and an escapee are gone, and
 /// sheepr itself dies of SIGTERM (so a caller sees death by signal).
 #[test]
 fn term_to_sheepr_ends_the_job() {
@@ -1246,7 +1246,7 @@ fn a_term_just_before_the_wait_is_not_lost() {
     assert_eq!(left, 0, "the root survived the TERM");
 }
 
-/// Review round 6, P2-3, a phase-1 requirement (PLAN.md §7.1), met in S4: a HUP that the
+/// Review round 6, P2-3, a phase-1 requirement, met in S4: a HUP that the
 /// relay forwards as session leader must not leak the tree. The supervisor forwards it to every
 /// member; the root and its background child are gone, and the relay dies of HUP.
 #[test]
@@ -1279,7 +1279,7 @@ fn a_forwarded_hup_does_not_leak_the_tree() {
     assert_eq!(st.and_then(|s| s.signal()), Some(libc::SIGHUP), "the relay must die of HUP: {st:?}");
 }
 
-/// PHASE2.md §0.4: every test binary runs in the test environment the cargo runner sets up.
+/// Every test binary runs in the test environment the cargo runner sets up.
 #[test]
 fn the_tests_run_in_the_test_environment() {
     common::test_env();

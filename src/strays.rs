@@ -1,4 +1,4 @@
-//! `sheepr strays` (PLAN.md §3.0, PHASE2.md D8): list this user's orphans, biggest memory
+//! `sheepr strays`: list this user's orphans, biggest memory
 //! first, with the best-known origin of each; `--kill` kills the listed rows that match a filter,
 //! each as `sheepr kill PID:ID` with the identity read at the listing.
 //!
@@ -25,27 +25,27 @@ use std::io::Write;
 use std::os::unix::ffi::OsStrExt;
 use std::time::Duration;
 
-/// Linux parents that adopt orphans on purpose (PLAN §3.0, by name: nothing in /proc shows the
+/// Linux parents that adopt orphans on purpose (by name: nothing in /proc shows the
 /// subreaper flag).
 #[cfg(target_os = "linux")]
 const REAPERS: [&str; 6] = ["systemd", "tini", "docker-init", "dumb-init", "catatonit", "s6-svscan"];
 
 /// Of those, the inits that start a program of their own (a container's, a supervision tree's):
-/// a child of one is marked and skipped by `--kill` unless named, whatever its pid (PHASE2.md D9).
+/// a child of one is marked and skipped by `--kill` unless named, whatever its pid.
 /// Only an adoptee of an OS init (`systemd`, `init`) is an unmarked stray.
 #[cfg_attr(target_os = "macos", allow(dead_code))]
 const PROGRAM_INITS: [&str; 5] = ["tini", "docker-init", "dumb-init", "catatonit", "s6-svscan"];
 
 /// Linux: is PID 1 (by its command name) an OS init, whose adoptees are strays? In a container,
 /// tini, docker-init and the like start the container's own program, so their children are
-/// marked and skipped unless named (PHASE2.md D9).
+/// marked and skipped unless named.
 #[cfg_attr(target_os = "macos", allow(dead_code))]
 fn pid1_is_os_init(name: &str) -> bool {
     name == "systemd" || name == "init"
 }
 
 /// Linux: where a cgroup file (`/proc/<pid>/cgroup`, v2 or the v1 name=systemd line) places a
-/// process (PHASE2.md D9).
+/// process.
 #[cfg_attr(target_os = "macos", allow(dead_code))]
 #[derive(Debug, PartialEq)]
 enum Cgroup {

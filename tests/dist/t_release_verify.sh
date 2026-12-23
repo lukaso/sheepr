@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §1.2: `release.sh verify vTAG` works out the three facts of a release from its archive,
+# `release.sh verify vTAG` works out the three facts of a release from its archive,
 # never from the manifest: the bundle meets the release requirement, the staple ticket validates,
 # and spctl accepts it — with the real tools by absolute path (scripts/lib/realtools.sh), so a
 # shim on PATH cannot answer. Here: an unsigned build's archive is refused (by codesign), also

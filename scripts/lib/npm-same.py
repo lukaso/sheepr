@@ -1,4 +1,4 @@
-# The npm packages against the release (PHASE3.md §5 step 5), each tarball read header by header
+# The npm packages against the release, each tarball read header by header
 # by this parser alone. Readers disagree on archives (macOS tar folds AppleDouble entries into
 # xattrs; tarfile and macOS tar end at the first null block, npm's tar at the second; pax records,
 # GNU headers, the ustar prefix and sparse entries are read differently), so only the one shape

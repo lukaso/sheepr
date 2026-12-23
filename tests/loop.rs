@@ -1,4 +1,4 @@
-//! Phase 1, step S1 (PHASE1.md): the event loop. Readiness only, never a fixed sleep before
+//! Phase 1, step S1: the event loop. Readiness only, never a fixed sleep before
 //! acting on a child (on macOS the first launch of a fresh binary is delayed by the security
 //! scan). Debug seams: SHEEPR_TEST_SLEEP_BEFORE_WAIT_MS widens the loop's wait window,
 //! SHEEPR_TEST_SLEEP_AFTER_REGISTER_MS widens the window between registering for events and

@@ -1,4 +1,4 @@
-//! Phase 1, step S6 (PHASE1.md): `sheepr kill <pid>`, the proved part. Target checks, the
+//! Phase 1, step S6: `sheepr kill <pid>`, the proved part. Target checks, the
 //! proved set (the ppid closure; macOS also `puniq`), `--dry-run`, exit codes 0 / 1 / 2 / 125,
 //! and a supervisor in the kill set ended first.
 //!
@@ -136,7 +136,7 @@ struct Kill {
 
 impl Kill {
     /// The pids `--dry-run` lists as the target or proved (its first column), not its suspects
-    /// (the third column; phase 2 adds them, PHASE2.md D7).
+    /// (the third column; phase 2 adds them).
     fn listed(&self) -> Vec<i32> {
         self.out.lines().filter(|l| l.split('\t').nth(2) != Some("suspect")).filter_map(|l| l.split_whitespace().next()?.parse().ok()).collect()
     }
@@ -291,7 +291,7 @@ fn s6_a_setsid_grandchild_whose_parent_lives_is_killed() {
     assert_eq!(j.alive(), vec![], "survivors");
 }
 
-/// macOS `puniq` (PHASE1.md S6, amended cell 28(b)): a member that sheepr has seen forks an
+/// macOS `puniq`: a member that sheepr has seen forks an
 /// escapee in a new session on TERM and exits at once. The escapee's parent is gone before any
 /// scan can see it as a child; its original parent's uniqueid, a member seen alive, proves it.
 /// (Linux has no such fact: there the escapee survives, a stated limit.)
@@ -515,7 +515,7 @@ fn s6_kill_of_a_supervisor_ends_its_whole_job() {
     assert_eq!(job_gone(&j), vec![], "survivors of the job");
 }
 
-/// §3.3 step 1: a stopped supervisor gets TERM and then CONT (it would never act on the TERM
+/// A stopped supervisor gets TERM and then CONT (it would never act on the TERM
 /// while stopped), and so still ends its whole job.
 #[test]
 fn s6_a_stopped_supervisor_is_continued_after_its_term() {
@@ -610,7 +610,7 @@ fn s6_a_supervisor_that_ignores_term_is_not_claimed_clean() {
 }
 
 /// The root of a running job is a target like any other, but its supervisor then ends the
-/// whole job (PLAN.md §3.0): the job is gone, and stderr names the supervisor, as for any
+/// whole job: the job is gone, and stderr names the supervisor, as for any
 /// member of a running job.
 #[test]
 fn s6_kill_of_a_jobs_root_ends_the_job_and_names_the_supervisor() {

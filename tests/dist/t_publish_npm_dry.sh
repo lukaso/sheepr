@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §5: `release.sh publish-npm vTAG`, dry (`__publish-npm-dry`: npm is a stand-in given by
+# `release.sh publish-npm vTAG`, dry (`__publish-npm-dry`: npm is a stand-in given by
 # path under /private/tmp/sr-p3-fixtures.*, never the real one; a fresh temp HOME). With decoy
 # tokens in the environment:
 #   - the whole run: for each package, platform packages first and the main one last, the npm

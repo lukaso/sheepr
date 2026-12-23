@@ -1,7 +1,7 @@
-//! Phase-2 P8: `--inherit-terminal-permissions`, `doctor`, the D10 start warning, `--version`
-//! (PLAN.md §4.3, §4.4, §10.7; PHASE2.md "P8 design").
+//! Phase-2 P8: `--inherit-terminal-permissions`, `doctor`, the D10 start warning, `--version`.
 //!
-//! The inherit-mode cells run under T (PHASE2 §0): a test-made fixture that is responsible for
+//!
+//! The inherit-mode cells run under T: a test-made fixture that is responsible for
 //! itself and runs each "tab" as its own child, so the job's responsible process is T, never the
 //! operator's terminal. A mutant that widens R to the supervisor's responsible process then
 //! reaches only T's tree. Preconditions (red, never a skip): T is responsible for itself; the
@@ -294,7 +294,7 @@ fn cell17_an_open_g_app_survives_the_job() {
     let app = records(&r)[0];
     let survived = wait_until(2, || common::alive(app)) && { std::thread::sleep(Duration::from_millis(500)); common::alive(app) };
     assert_eq!(st.code(), Some(0));
-    assert!(survived, "the open -g app did not survive (the leak this cell documents is gone: update PLAN cell 17)");
+    assert!(survived, "the open -g app did not survive (the leak this cell documents is gone: update this cell and the limit that README.md states)");
     // and `strays` does not list it (issue #30): launchd started it, as its own group's leader,
     // so it is no orphan, though its `puniq` is 1 as an orphan's is after an exec
     let word = d.file_name().unwrap().to_str().unwrap().to_string();
@@ -505,7 +505,7 @@ fn a_blocked_privacy_probe_does_not_hold_the_start() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Under the phase-1 opt-out every phase-2 source is disabled outright (PHASE2 §0.1), and
+/// Under the phase-1 opt-out every phase-2 source is disabled outright, and
 /// inherit mode is one (D1): an inherit-mode run then refuses (125) and runs nothing; the
 /// control, the same run without the opt-out, runs its command. Both run under T.
 #[cfg(target_os = "macos")]
@@ -631,7 +631,7 @@ fn the_auto_sweep_defers_an_inherit_mode_inner_job() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The wall control for inherit mode (PHASE2.md §0.1, D1): an inherit-mode run is a phase-2
+/// The wall control for inherit mode: an inherit-mode run is a phase-2
 /// source (it tracks by `puniq` and ever-seen facts only), so it turns the latch on; under T, an
 /// untagged stray of the job gets `withheld` (its counter stays 0, one `withheld` line names it).
 #[cfg(target_os = "macos")]

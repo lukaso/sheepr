@@ -1,5 +1,5 @@
 #!/bin/sh
-# Render install.sh for a release (PHASE3.md S3): write the version in, write scripts/lib/sigs.sh's
+# Render install.sh for a release: write the version in, write scripts/lib/sigs.sh's
 # list in place of each $SIGS in install.sh's own lines (a trap line must name its signals as words,
 # and zsh, which install.sh may be piped to, does not split a variable into words), and embed the
 # exec door (scripts/lib/exec-guard.sh, verbatim, its own list with it) and the release ID and

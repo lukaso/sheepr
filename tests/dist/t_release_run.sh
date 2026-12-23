@@ -1,6 +1,6 @@
 #!/bin/sh
-# PHASE3.md S1, "Rules for every cell that runs a release or rc binary" (PHASE2.md §0.5 carried
-# over): scripts/lib/release-run.sh HOME-DIR BINARY [SUBCOMMAND ARGS...] runs BINARY through the
+# The rules for every cell that runs a release or rc binary:
+# scripts/lib/release-run.sh HOME-DIR BINARY [SUBCOMMAND ARGS...] runs BINARY through the
 # exec door with a cleared environment (no SHEEPR_TEST_*, no SHEEPR_OUTER), HOME,
 # XDG_STATE_HOME and SHEEPR_STATE inside HOME-DIR, and --no-sweep added to `run`. It allows only
 # run, doctor, ps, strays (not --kill), --version and help; it refuses kill, sweep, strays --kill

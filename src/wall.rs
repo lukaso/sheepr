@@ -1,4 +1,4 @@
-//! The test walls inside the signal door (PHASE2.md §0.1). Debug builds only: a release build
+//! The test walls inside the signal door. Debug builds only: a release build
 //! admits every signal here and refuses to run at all in a test environment (`main`).
 //!
 //! The latch is one-way: it only ever becomes true. It is set by the gate call, which every
@@ -36,7 +36,7 @@ impl Latch {
 pub static LATCH: Latch = Latch::new();
 
 /// A phase-2 source's permission to produce facts that reach the door. Only `gate` makes one.
-#[allow(dead_code)] // its sources arrive from P1 on (PHASE2.md §2)
+#[allow(dead_code)] // its sources arrive from P1 on
 pub struct Token(());
 
 /// The gate call on `latch`: None under the phase-1 opt-out (the source is disabled outright);
@@ -138,7 +138,7 @@ fn verdict_for(pid: i32, id: u64, tag: &str) -> TagVerdict {
     v
 }
 
-/// The rollback's tripwire (PHASE2.md D4): the rollback CONT is not held back by the wall (it
+/// The rollback's tripwire: the rollback CONT is not held back by the wall (it
 /// undoes this supervisor's own STOP), but a rollback that reaches a process without the tag
 /// means that STOP breached the wall, so it is reported to the sink and the test run goes red.
 pub fn rollback_tripwire(pid: i32, id: u64) {

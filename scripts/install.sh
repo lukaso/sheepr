@@ -105,7 +105,7 @@ if [ "$(uname -s)" = Darwin ]; then
   /usr/sbin/spctl -a -t exec "$new" >/dev/null 2>&1 || die "Gatekeeper rejects Sheepr.app; nothing installed"
   /bin/sh -p "$tmp/door/lib/exec-guard.sh" check "$new/Contents/MacOS/sheepr" || die "Sheepr.app fails the last signature check; nothing installed"
   # two moves, not one atomic swap: between them there is no app, and a sheepr starting then
-  # falls back as PLAN.md §4.4 says
+  # cannot run itself again from its bundle and falls back to parent-id tracking
   # old is set before the move: a signal during it finds cleanup knowing where the old app went
   if [ -e "$app" ]; then old=$stage/Sheepr.app.old; mv "$app" "$old" || { old=""; die "cannot move the old app aside"; }; fi
   if ! mv "$new" "$app"; then

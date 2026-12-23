@@ -1,5 +1,5 @@
 #!/bin/sh
-# PLAN.md §10.9: the eval fixture. hang.sh under `sheepr run --timeout 3s` (a release build):
+# The eval fixture. hang.sh under `sheepr run --timeout 3s` (a release build):
 # check.sh PASSES. Control: hang.sh under a plain `timeout 3` (which kills only its child): check.sh
 # FAILS (the escapee lives). An incomplete record (a live pid, no start time) is not a PASS: exit 2.
 # Every escapee this cell made is killed at exit, by its recorded identity only.

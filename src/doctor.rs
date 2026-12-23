@@ -1,4 +1,4 @@
-//! `sheepr doctor [--json] [--grants]` (PLAN.md §4.3, §4.4; PHASE2.md "P8 design"): which
+//! `sheepr doctor [--json] [--grants]`: which
 //! mechanisms work on this machine, what is degraded and why, and the state's journals. Every
 //! mechanism is probed on every call (nothing is cached). `--grants` (macOS) also probes whether
 //! a disclaimed child can read `~/Documents`; that can raise a macOS privacy prompt, so it is off

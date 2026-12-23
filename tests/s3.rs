@@ -1,6 +1,6 @@
-//! Phase 1, step S3 (PHASE1.md): identity before every signal (Linux: pidfd, with the
+//! Phase 1, step S3: identity before every signal (Linux: pidfd, with the
 //! ENOSYS/EPERM fallback; macOS: the uniqueid re-check) and the wrong-freeze rollback
-//! (PLAN.md §3.3 steps 2 and 4). A decoy is a process outside any job that logs every catchable
+//! (steps 2 and 4 of the kill). A decoy is a process outside any job that logs every catchable
 //! signal it gets; a SIGSTOP shows as state T, a SIGKILL as its death. Every signal a test
 //! sends goes through the identity-checked door in `common`.
 
@@ -143,7 +143,7 @@ impl Drop for Job {
     }
 }
 
-/// PLAN.md §3.3: every signal goes to the process the member was, never to one that has its pid
+/// Every signal goes to the process the member was, never to one that has its pid
 /// now. Debug seam SHEEPR_TEST_REUSE_PID sends each signal to the decoy's pid instead (the
 /// member's pid "reused" by the decoy), keeping the member's identity: the decoy must get
 /// nothing (no TERM or CONT in its log, not stopped, not killed). On Linux also through the
@@ -193,7 +193,7 @@ fn s3_a_reused_pid_gets_no_signal() {
     }
 }
 
-/// PLAN.md §3.3 step 4: the process a STOP landed on by mistake (a pid reused between the check
+/// The process a STOP landed on by mistake (a pid reused between the check
 /// and the kill; debug seam SHEEPR_TEST_WRONG_FREEZE) is resumed, whether or not it was
 /// stopped before: its prior state cannot be known, and leaving it stopped for good is the
 /// worse error. A running decoy and a pre-stopped one both end running.
@@ -242,7 +242,7 @@ fn s3_a_wrong_freeze_is_rolled_back() {
     }
 }
 
-/// PLAN.md §3.3 step 4: the rollback resumes only the very process our STOP landed on (its
+/// The rollback resumes only the very process our STOP landed on (its
 /// identity is read right after the STOP). A process that took the pid later cannot have got
 /// it: the member got the STOP, died, and its pid went to a stranger that someone else
 /// stopped. Debug seam SHEEPR_TEST_FREEZE_PID_REUSED records the wrong freeze's STOP as
@@ -275,7 +275,7 @@ fn s3_a_process_started_after_our_stop_is_not_rolled_back() {
     assert_eq!(state(decoy.pid), Some('T'), "a process that started after our STOP was resumed by the rollback: {log:?}");
 }
 
-/// PLAN.md §3.3 step 4: the rollback resumes only a process that fails the identity check; a
+/// The rollback resumes only a process that fails the identity check; a
 /// job member sheepr froze stays frozen until its KILL (a resumed member could fork). With
 /// `--grace 0` sheepr sends a member no CONT at all. The rollback considers only STOPs sent by
 /// `kill` (macOS; Linux's fallback, forced here by SHEEPR_TEST_PIDFD_ENOSYS); on Linux's pidfd

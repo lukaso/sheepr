@@ -1,4 +1,4 @@
-//! Phase-2 P9: the rest of the CLI surface (PLAN.md §10.5): the help screen, `sheepr help
+//! Phase-2 P9: the rest of the CLI surface: the help screen, `sheepr help
 //! <command>`, a non-subcommand as a usage error, exit 2 for every usage error but `run`'s (125),
 //! `"v": 1` on every JSON line and JSON errors `{"v":1,"error":{"code","message","fix"}}`.
 
@@ -550,7 +550,7 @@ fn status_fd_after_the_command_is_the_commands() {
     let d = std::env::temp_dir().join(format!("sr-sfd-{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     // an unusable --status-fd anywhere among the options (no value, a bad one) is a usage error in
-    // --status-fd itself: nothing is written (PHASE2.md decision 8)
+    // --status-fd itself: nothing is written
     for (args, want_line) in [
         (&["run", "mytool", "--status-fd", "3", "--", "x"][..], false),
         (&["run", "--status-fd", "3", "mytool"], true),

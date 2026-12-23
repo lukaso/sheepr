@@ -1,4 +1,4 @@
-//! Phase-2 P4c: `sheepr kill j-XXXX` (PHASE2.md §1 decision 11), `kill PID:ID`, and the journal
+//! Phase-2 P4c: `sheepr kill j-XXXX`, `kill PID:ID`, and the journal
 //! as a membership fact in `kill <pid>` (decision 12). Every process a kill may aim at is built
 //! here from the fixture binary (these sources turn the latch on).
 

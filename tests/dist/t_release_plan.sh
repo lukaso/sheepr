@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §1.2: scripts/release-plan.sh, the publish planner. It is pure: it reads the release's
+# scripts/release-plan.sh, the publish planner. It is pure: it reads the release's
 # output directory, the local tag, the remote tag (a `git ls-remote` output given as a file) and
 # the releases that exist (tag names given as a file), and prints the exact GitHub calls, or
 # refuses (exit 1). Each upload must also match its MANIFEST.json hash: a file changed after the
@@ -76,7 +76,7 @@ echo v0.1.0 > "$FX/rel2"; no "$FX/o" "$FX/remote" "$FX/rel2" && pass "a release 
 
 mkout "$FX/o"; mkdir -p "$FX/o/a sub/v0.1.0-control"; printf '{\n  "control": true\n}\n' > "$FX/o/a sub/v0.1.0-control/MANIFEST.json"
 no "$FX/o" && grep -q 'a sub/v0.1.0-control/MANIFEST.json' "$FX/err" && pass "a control manifest nested inside (a space in the path): refused, named" || fail "nested control: rc=$r $(cat "$FX/err")"
-# only what lies inside the release dir counts (PHASE3.md S2): a control build beside it (<outroot>/vX.Y.Z-control)
+# only what lies inside the release dir counts: a control build beside it (<outroot>/vX.Y.Z-control)
 # and an earlier build's staging dir (<outroot>/.vX.Y.Z-build.*, which may hold a manifest) do not refuse it
 mkout "$FX/root/v0.1.0"; mkout "$FX/root/v0.1.0-control" signed true; mkout "$FX/root/.v0.1.0-build.abc123" signed true
 ok "$FX/root/v0.1.0" && pass "a control build and a staging dir beside the release dir: not refused" || fail "siblings: rc=$r $(cat "$FX/err")"

@@ -1,4 +1,4 @@
-//! Phase 1, step S4 (PHASE1.md §2 and S4): the pty harness, and INT/HUP forwarding.
+//! Phase 1, step S4: the pty harness, and INT/HUP forwarding.
 //!
 //! Safety rules of this file (the 2026-09-26 host incident was a test that sent `kill(-1)`):
 //! - a pid is signalled only after its recorded identity is re-checked (`send`);
@@ -190,7 +190,7 @@ impl Drop for Job {
     }
 }
 
-/// A pseudo-terminal with one session on it (PHASE1.md §2). The child is the session leader and
+/// A pseudo-terminal with one session on it. The child is the session leader and
 /// the pty is its controlling terminal. The master is drained on every wait and closed on drop.
 struct Pty {
     master: Option<RawFd>,
@@ -402,7 +402,7 @@ fn end(mut c: Child, id: u64, job: &Job) -> String {
 
 // ---- the harness itself ------------------------------------------------------------------
 
-/// PHASE1.md §2, the harness's control cell (no sheepr): ctrl-Z stops the job and the
+/// The harness's control cell (no sheepr): ctrl-Z stops the job and the
 /// shell sees it; after `fg`, ctrl-C ends it by INT. If this fails, no pty cell measures
 /// anything.
 #[test]
@@ -560,7 +560,7 @@ fn a_relayed_ctrl_c_reaches_the_escapee_once() {
     assert_eq!((r.0, e.0), (1, 1), "each member must count exactly one INT (root, escapee)");
 }
 
-/// S4 (macOS consumption, PHASE1.md §1.1): two INTs to the pid, one after the other, are
+/// S4 (macOS consumption): two INTs to the pid, one after the other, are
 /// exactly two forwards. A signal that is seen but not consumed would be forwarded again at
 /// every wake.
 #[test]
@@ -577,7 +577,7 @@ fn two_ints_are_two_forwards() {
     assert_eq!((r.0, e.0), (0, 2), "two INTs to the pid: (root, escapee) counts");
 }
 
-/// S4 (§1.3, fresh membership at every signal event): an escapee started after the last
+/// S4 (fresh membership at every signal event): an escapee started after the last
 /// timed scan still gets the INT. The scan tick is widened to 900 ms (debug seam), and the
 /// INT is sent as soon as the escapee exists, so only a rescan at the event can find it.
 #[test]
@@ -596,7 +596,7 @@ fn an_escapee_newer_than_the_last_scan_gets_the_int() {
     assert_eq!(e.0, 1, "the escapee did not get the INT within {took:?} (a timed scan is 900 ms away)");
 }
 
-/// PLAN.md §3.1: the relay never forwards INT, so an INT sent only to the relay's pid reaches
+/// The relay never forwards INT, so an INT sent only to the relay's pid reaches
 /// no member (the stated pid-only limit, stricter on this path), also with
 /// `--forward-int-to-root` (a stated limit: a relay that forwarded it could deliver a ctrl-C
 /// twice to an escapee, S4 review round 2). A relay that forwarded INT would double every
@@ -642,7 +642,7 @@ fn an_int_to_the_relay_pid_reaches_no_member() {
     }
 }
 
-/// PHASE1.md §1.3: an INT counts "at any point before sheepr exits", also one that comes
+/// An INT counts "at any point before sheepr exits", also one that comes
 /// during the kill. The root dies of INT by itself (sheepr got none), and while the kill waits
 /// out the grace (the escapee ignores TERM), sheepr gets an INT: it dies of INT. Control: the
 /// same run without that INT exits 130.
@@ -677,7 +677,7 @@ fn an_int_during_the_kill_still_counts() {
 
 // ---- the hint (DevEx D9) and its flags ---------------------------------------------------
 
-/// S4 (PLAN.md §3.1, D9): INT to the pid while the root keeps running prints one hint, once
+/// S4: INT to the pid while the root keeps running prints one hint, once
 /// per job, naming the real process group (debug seam: the 3 s delay is 300 ms).
 #[test]
 fn the_pid_only_hint_is_printed_once_with_the_group() {
@@ -707,7 +707,7 @@ fn quiet_suppresses_the_hint() {
     assert!(err.trim().is_empty(), "--quiet printed: {err:?}");
 }
 
-/// S4 (PLAN.md §3.1): `--forward-int-to-root` also forwards a pid-only INT to the root, and
+/// S4: `--forward-int-to-root` also forwards a pid-only INT to the root, and
 /// then no hint is printed (sheepr did deliver it).
 #[test]
 fn forward_int_to_root_reaches_the_root_and_prints_no_hint() {
@@ -1009,7 +1009,7 @@ fn the_hint_names_no_group_that_holds_the_callers_orphan() {
     assert!(targets(&err).is_empty(), "the hint named a group that holds the caller's orphan: {err:?}");
 }
 
-// ---- death by INT (PHASE1.md §1.3) ---------------------------------------------------------
+// ---- death by INT ---------------------------------------------------------
 
 /// ctrl-C ends a foreground job whose root dies of it (both arrive in one wake): sheepr
 /// dies of INT after the kill, as the root did, so the shell sees death by INT.
@@ -1063,7 +1063,7 @@ fn a_bash_loop_stops_on_one_ctrl_c() {
     assert_eq!(end, Some(format!("signaled {}", libc::SIGINT)), "the loop did not stop on one ctrl-C");
 }
 
-// ---- job control (PHASE1.md §1.4, S5) -------------------------------------------------------
+// ---- job control -------------------------------------------------------
 
 /// One `sr-fixture ticker` job: a root and a breeding escapee tree that ticks into `<R>.tick`.
 struct Ticker {
@@ -1383,7 +1383,7 @@ fn cell21g_control_a_live_parent_keeps_the_stop() {
 /// Cell 21'(g), rewritten: the parent is killed while sheepr waits for the members to stop.
 /// The group becomes orphaned during the stop, sheepr's own stop is discarded, and the job
 /// ends when its ~5 s root exits: no hang. (Re-parented to a process in the SAME session, as to
-/// a container's init, the group would not be orphaned: stated in PLAN.)
+/// a container's init, the group would not be orphaned: a stated limit.)
 #[test]
 fn cell21g_a_parent_killed_during_the_stop_does_not_hang() {
     let (leader, sh, sd, m5) = orphan_shape();
@@ -1418,7 +1418,7 @@ fn cell21h_ctrl_z_right_after_fg_stops_again_and_fg_resumes() {
     assert!(after > 0, "the escapees sheepr stopped were not continued after the second fg");
 }
 
-/// S5 (PLAN.md §3.1 TTIN): `sheepr run -- <reader> &` in a pty: the root reads the terminal
+/// S5 (TTIN): `sheepr run -- <reader> &` in a pty: the root reads the terminal
 /// in the background, the job stops with "Stopped (tty input)", and the escapees stop too.
 #[test]
 fn ttin_stops_the_job_and_its_escapees() {
@@ -2108,7 +2108,7 @@ fn cell6_a_stopped_orphan_is_killed_and_term_alone_leaks() {
 
 // ---- S1 (macOS consumption), built in the phase-1 review --------------------------------------
 
-/// PHASE1 S1 (macOS): sheepr clears a pending signal with the SIG_IGN/SIG_DFL toggle, never
+/// S1 (macOS): sheepr clears a pending signal with the SIG_IGN/SIG_DFL toggle, never
 /// with `sigwait`. A CONT sent while a TSTP is pending discards that TSTP, so a `sigwait` for it
 /// would block for good and a later TERM could never end the job. A debug seam holds sheepr
 /// right after it saw the TSTP pending (it creates the ready file there): the test sends CONT,
@@ -2305,7 +2305,7 @@ fn a_stop_and_cont_of_the_supervisor_is_not_a_kqueue_failure() {
 /// hands out (SIGRTMIN to SIGRTMAX), minus KILL and STOP, the faults (SEGV, BUS, ILL, FPE, TRAP,
 /// SYS, ABRT), the job-control signals and CHLD, and the ones whose default action is to ignore.
 /// Linux's 32 to SIGRTMIN-1 belong to the C library (glibc and musl use them internally and
-/// refuse to let a program block them): stated in PHASE1, not covered.
+/// refuse to let a program block them): a stated limit, not covered.
 fn signals_that_end_by_default() -> Vec<libc::c_int> {
     let not = [
         libc::SIGKILL, libc::SIGSTOP, libc::SIGSEGV, libc::SIGBUS, libc::SIGILL, libc::SIGFPE, libc::SIGTRAP, libc::SIGSYS, libc::SIGABRT,

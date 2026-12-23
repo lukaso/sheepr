@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S5, cell 18 and D9, with a .dev bundle (with SR_NPM_RC_DIR: the rc's own packages and
+# Cell 18 and D9, with a .dev bundle (with SR_NPM_RC_DIR: the rc's own packages and
 # its stapled bundle, run by tests/rc/t_rc_npm.sh; nothing is built then): the four
 # npm tarballs, packed as release.sh packs them around a release build of sheepr, installed
 # globally with npm, pnpm (pinned: 10.18.2 by its path in a copy of the corepack cache) and bun, each into a

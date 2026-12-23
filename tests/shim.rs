@@ -1,4 +1,4 @@
-//! Phase-2 P1b: the Linux root shim (PHASE2.md §1 decision 7): the root is started through
+//! Phase-2 P1b: the Linux root shim: the root is started through
 //! `sheepr __root`, which sets PR_SET_PDEATHSIG(SIGKILL), checks its parent, answers a
 //! handshake, waits for the go byte (sent after the root is journaled), restores the caller's
 //! mask and searches PATH as posix_spawnp did.
@@ -244,7 +244,7 @@ fn the_command_holds_no_shim_fd() {
 /// An inner `sheepr run` replaces the PDEATHSIG(SIGKILL) it inherits from the outer's shim
 /// with SIGTERM: when the outer is SIGKILLed, the inner gets TERM and kills its own job (its
 /// escapee dies although the inner's root would run for 30 s more). The inner is the outer's
-/// command itself (`exec`): a forked child inherits no PDEATHSIG (stated, PHASE2.md decision 7),
+/// command itself (`exec`): a forked child inherits no PDEATHSIG (a stated limit),
 /// and whether a shell execs its last command differs (BusyBox does, dash does not).
 #[test]
 fn an_inner_run_kills_its_job_when_the_outer_is_sigkilled() {

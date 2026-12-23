@@ -1,4 +1,4 @@
-//! A process's environment block, read from outside (PHASE2.md §0.1: the test tag). Linux
+//! A process's environment block, read from outside (the test tag). Linux
 //! `/proc/<pid>/environ`; macOS `KERN_PROCARGS2`. Both are the process's environment memory as
 //! set at exec. macOS gives no environment for an Apple platform binary (`/bin/sh`,
 //! `/bin/sleep`), measured 2026-09-28; such a process reads as a block without the tag.

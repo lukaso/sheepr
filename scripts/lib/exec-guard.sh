@@ -1,12 +1,12 @@
 #!/bin/sh -p
-# The exec door (PHASE3.md §1.1). Every phase-3 cell and release script runs a built executable
+# The exec door. Every phase-3 cell and release script runs a built executable
 # only through this door:
 #
 #   exec-guard.sh check PATH          exit 0 if PATH may run, 1 if refused (the reason on stderr)
 #   exec-guard.sh exec PATH [ARG...]  check, then exec PATH (as given) with the arguments
 #
 # Why: running a build that carries the release bundle ID but not the release signature switches
-# off the user's privacy grant for the real release (measured in phase 0, PLAN.md §4.4). The ID
+# off the user's privacy grant for the real release (measured in phase 0). The ID
 # travels with every copy of the file, so the door reads it from the file itself, for the path as
 # given, the path with `.`, `..` and empty parts removed, and the path with every symlink resolved:
 #   (a) the signature's identifier, of every slice of a universal file;

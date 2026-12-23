@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md D7: in the release container the worktree's .git names a host path, so the release
+# In the release container the worktree's .git names a host path, so the release
 # passes the commit in. build.rs uses SHEEPR_COMMIT_OVERRIDE when it is set (hex, 7-40
 # characters; anything else fails the build), and a change to it rebuilds. Without it, a build
 # outside a git checkout still says "unknown" (the control).

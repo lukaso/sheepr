@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §1.5: scripts/lib/archive.sh makes the macOS release archive (no xattrs, no ACLs, no
+# scripts/lib/archive.sh makes the macOS release archive (no xattrs, no ACLs, no
 # mac metadata, owners 0/0 with no names) and checks one: exactly the bundle's files (unsigned:
 # Info.plist and the executable; --signed: also the signature and the staple ticket), directory
 # entries only the parents of those, no xattr after extraction, no xattr pax header, owners 0/0.

@@ -1,4 +1,4 @@
-//! The caps (PLAN.md §3.1, §3.4; PHASE2.md §1 decisions 9-10): `--timeout` (running time: the
+//! The caps: `--timeout` (running time: the
 //! time sheepr spends stopped by its own job control is not counted; a discarded stop costs
 //! nothing, so then all time counts), `--max-mem` (the sum over live members: macOS
 //! `ri_phys_footprint`; Linux `smaps_rollup` Pss, `statm` RSS where that is missing), and

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S3, the Mac happy path, against the operator's rc output (SR_RC_DIR; read only: the
+# The Mac happy path, against the operator's rc output (SR_RC_DIR; read only: the
 # three files install.sh fetches are copied and served on 127.0.0.1): the release's own install.sh
 # (rendered by the build) with a temp HOME and a temp TMPDIR.
 #   - the install: install.sh names the version, commit and an active responsibility API; the

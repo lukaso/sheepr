@@ -1,5 +1,5 @@
 #!/bin/sh
-# The sheepr release (PHASE3.md S2). Run from a clean checkout of the tag.
+# The sheepr release. Run from a clean checkout of the tag.
 #
 #   release.sh check vX.Y.Z[-rc.N]                    the checks only
 #   release.sh build [--out DIR] vTAG                 the unsigned artifacts (the agent may run it)
@@ -15,7 +15,7 @@
 #   release.sh ship [--out DIR] vTAG                  the whole release of a final tag in one run, the
 #                                                     human steps grouped (the operator; the ship plan)
 #
-# ship (PHASE3.md §5): asks for the tag once, then, in one run: the pre-flight (the checks; this
+# ship: asks for the tag once, then, in one run: the pre-flight (the checks; this
 # release.sh is the tag's; origin is lukaso/sheepr and a dry-run push of main and the tag passes;
 # nothing of the version is public on GitHub, the tap or npm, and it is newer than each one's
 # latest; the tap and npm's owners; the build's preconditions), the build when $out/vTAG does not
@@ -42,7 +42,7 @@
 # without a terminal (stdin and /dev/tty; `ship` and `publish-npm` stdout too, as npm's browser login and
 # the upload's approval need it); `publish`, `publish-cask`, `publish-npm` and `ship` also read the typed tag from
 # /dev/tty, their human confirmation before anything goes public (`publish` asks twice, `ship` once). That is a guard against mistakes
-# only: a pty passes it (PHASE3.md §1.2). `build --sign` asks for no tag, and its Developer ID
+# only: a pty passes it. `build --sign` asks for no tag, and its Developer ID
 # signing runs with no prompt in both modes: the gate against an unattended Apple submission is the
 # notary keychain's own password, asked for by sign.sh's unlock (D2 step 3); `--no-notarize` (a
 # marked control, never submitted) has no human input at all.
@@ -278,7 +278,7 @@ checks() {
   echo "release: $tag checks passed (commit $commit, build $c${prev:+, previous $prev})"
 }
 
-# --- tools, each with its own named environment (PHASE3.md §1.4) -------------------------------
+# --- tools, each with its own named environment -------------------------------
 # base: HOME PATH TMPDIR USER LOGNAME (+ DEVELOPER_DIR); cargo adds its own; docker adds its host
 # and config. Nothing else of the caller's environment reaches a tool (never RUSTUP_TOOLCHAIN: it
 # overrides rust-toolchain.toml).
@@ -387,8 +387,8 @@ npm_pack() { # the four npm tarballs into $dest; sets files_npm
   files_npm=$(printf '%s' "$files_npm" | tr '\n' ' ')
 }
 
-# --- the build (PHASE3.md S2): unsigned, signed, or the signed control ----------------------------
-# The order (one sequence for every mode; PHASE3.md D2 step 3), so the operator types the notary
+# --- the build: unsigned, signed, or the signed control ----------------------------
+# The order (one sequence for every mode), so the operator types the notary
 # keychain's password a few minutes after the start and can then leave:
 #   1. the preconditions, each a refusal that leaves nothing in $out: the signing identity (signed
 #      and control), the compiler pin, the Linux images;
@@ -518,13 +518,13 @@ build_release() { # mode: unsigned | signed | control
     case $v in *"$short"*) ;; *) die "the $a binary names another commit: $v" ;; esac
   done
 
-  # 7. install.sh (PHASE3.md S3), rendered with this release's version and the door
+  # 7. install.sh, rendered with this release's version and the door
   step "install.sh, the checksums, the cask, the npm packages"
   files="sheepr-macos-universal.tar.gz sheepr-linux-aarch64 sheepr-linux-x86_64 install.sh"
   [ -f "$S/install.sh" ] || die "no scripts/install.sh at the tag"
   tool base sh "$S/lib/render-install.sh" "$S/install.sh" "${tag#v}" "$dest/install.sh" || die "render install.sh"
   ss_=$(cd "$dest" && shasum -a 256 $files) && fput "$dest/SHA256SUMS" '%s\n' "$ss_" || die "SHA256SUMS: cannot write it"
-  # the Homebrew cask for lukaso/tap (PHASE3.md S4): a file for the tap, never uploaded
+  # the Homebrew cask for lukaso/tap: a file for the tap, never uploaded
   tool base sh "$S/lib/render-cask.sh" "${tag#v}" "$(shasum -a 256 "$dest/sheepr-macos-universal.tar.gz" | cut -d' ' -f1)" "$dest/sheepr.rb" \
     || die "render the cask"
   npm_pack || die "npm packing"
@@ -563,7 +563,7 @@ build_release() { # mode: unsigned | signed | control
   echo "release: $tag built ($mode) in $final"
 }
 
-# --- publish: the thin executor behind the gate (PHASE3.md §1.2) ------------------------------
+# --- publish: the thin executor behind the gate ------------------------------
 # The remote tag is read from github.com/lukaso/sheepr itself (the repository the release is
 # made on), never from `origin`. GH and GITCMD are the gh and git to use: the real ones for
 # publish; for __publish-dry (the cells), stand-ins under /private/tmp/sr-p3-fixtures.*, given by
@@ -804,7 +804,7 @@ publish_dry() { # the cells' entry: stand-ins by path only, never the real gh; v
   rm -rf "$DRYHOME"
 }
 
-# --- the Homebrew cask (PHASE3.md §5 step 4): lukaso/homebrew-tap's Casks/sheepr.rb -------------
+# --- the Homebrew cask: lukaso/homebrew-tap's Casks/sheepr.rb -------------
 # Final tags only. `publish` does it once the release is public, `publish-cask` alone (a retry after
 # publish's exit 5). The tap is read and written through GitHub's contents API with gh (the login
 # that publishes): no clone, so no git identity, hook or credential helper is involved. The write
@@ -916,7 +916,7 @@ publish_cask_dry() { # the cells' entry: stand-ins by path only, never the real 
   rm -rf "$DRYHOME"
 }
 
-# --- publish-npm: the four packages (PHASE3.md §5), after publish --------------------------------
+# --- publish-npm: the four packages, after publish --------------------------------
 # Platform packages first, the main one last (its optional dependencies name them). Only the files
 # in <out>/vTAG, each hashed against its manifest entry just before its upload. A version already on
 # npm is skipped when its integrity is this file's (a resumed run) and refused otherwise. An rc goes
@@ -1117,7 +1117,7 @@ publish_npm_dry() { # the cells' entry: a stand-in npm by path only, never the r
   rm -rf "$DRYHOME"
 }
 
-# --- npm-check: before any `npm publish` (PHASE3.md §5 step 5) ----------------------------------
+# --- npm-check: before any `npm publish` ----------------------------------
 npm_check() { # dir
   . "$root/scripts/release.conf" || die "cannot read scripts/release.conf"
   . "$root/scripts/lib/realtools.sh" || die "cannot read realtools.sh"
@@ -1176,7 +1176,7 @@ npm_check() { # dir
   echo "release: the npm tarballs of $tag check out (NPM-CHECKED written)$(next_hint "; publish comes next, then publish-npm")"
 }
 
-# --- verify: the three facts, from the archive, by the real tools (PHASE3.md §1.2) --------------
+# --- verify: the three facts, from the archive, by the real tools --------------
 verify() { # dir -> exit 1 naming the tool that refused
   . "$root/scripts/release.conf" || die "cannot read scripts/release.conf"
   . "$root/scripts/lib/realtools.sh" || die "cannot read realtools.sh"
@@ -1205,7 +1205,7 @@ verify() { # dir -> exit 1 naming the tool that refused
   echo "release: $d: signed, notarized and stapled (checked from the archive)"
 }
 
-# --- ship: the whole release of a final tag in one run (the ship plan; PHASE3.md §5) ------------
+# --- ship: the whole release of a final tag in one run (the ship plan) ------------
 # One orchestration, ship_run, serves `ship` (the real tools; behind the gate and its one question)
 # and `__ship-dry` (stand-ins; the cells). The real entry's values are pinned by text in t_ship_dry.
 # ship_fds: fds 1 and 2 open, checked before anything is made (first in ship, right after the dry marker
@@ -1259,7 +1259,7 @@ ship_dry_verify() { # dir: verify's stand-in in __ship-dry (verify runs the real
 ship_run() { # ship and __ship-dry: the whole release (the ship plan's phases A, B, C)
   # A1. the tag first (every path below is built from it): a final vX.Y.Z only
   valid "$tag" || die "the tag '$tag' is not vX.Y.Z or vX.Y.Z-rc.N"
-  case $tag in *-rc.*) die "$tag is an rc: ship releases a final tag; an rc, or a backport, uses the separate entries (PHASE3.md §5)" ;; esac
+  case $tag in *-rc.*) die "$tag is an rc: ship releases a final tag; an rc, or a backport, uses the separate entries: build --sign, npm-check, the push of the tag, publish, publish-npm" ;; esac
   mkdir -p "$out" || die "cannot make $out"
   out=$(cd -P -- "$out" && pwd -P) && [ -n "$out" ] || die "cannot resolve $out"   # (physical: REV 12b rule 24)
   outdollar   # (a new dir under a link: its physical path is known only now; REV 12c rule 32)
@@ -1755,7 +1755,7 @@ ship_build_ready() { # A7: no build yet: the build's preconditions; a finished o
   $(dq "$oroot/test-all") pull
   $(dq "$oroot/test-all") amd64"
   shipcall "$SHIP_IDENTITY" find-identity -v -p codesigning 2>/dev/null | grep -q " $SR_SIGN_IDENTITY " || die "the signing identity $SR_SIGN_IDENTITY is not in the keychain"
-  [ -f "$HOME/$SR_NOTARY_KEYCHAIN" ] || die "no notary keychain at $HOME/$SR_NOTARY_KEYCHAIN: do PHASE3.md D2 step 3 first"
+  [ -f "$HOME/$SR_NOTARY_KEYCHAIN" ] || die "no notary keychain at $HOME/$SR_NOTARY_KEYCHAIN. $SR_NOTARY_SETUP"
 }
 ship_target() { # A2: origin is lukaso/sheepr on github.com (exactly one push URL, and the fetch URL)
   pu=$(tool "$NETC" "$GITCMD" -C "$root" remote get-url --push --all origin) || die "git: cannot read origin's push URL"
@@ -2003,14 +2003,14 @@ ship_stoptext() {
         public)
           echo "ship does not continue a release of which anything is public."
           if [ -f "$out/$tag/MANIFEST.json" ] && grep -q "^ *\"tag\": \"$tag\"" "$out/$tag/MANIFEST.json" && grep -q "^ *\"commit\": \"${commit:-none}\"" "$out/$tag/MANIFEST.json"; then
-            echo "Never rebuild it: continue from $out/$tag with the separate steps (PHASE3.md §5), in order:"
+            echo "Never rebuild it: continue from $out/$tag with the separate steps, in order:"
             echo "$run npm-check $o"
             echo "$run publish $o"
             echo "When the GitHub release is already public, run this instead of the line above:"
             echo "$run publish-cask $o"
             echo "$run publish-npm $o"
           else
-            echo "Continue with the separate steps of PHASE3.md §5: build --sign, npm-check, the push, publish, publish-npm."
+            echo "Continue with the separate steps: build --sign, npm-check, the push, publish, publish-npm."
           fi ;;
         lost) echo "ship does not continue: release a new version." ;;
         unreadable) echo "This run made nothing public."; echo "When the cause above is fixed, run ship again." ;;

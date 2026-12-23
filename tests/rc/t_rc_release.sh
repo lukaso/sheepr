@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §3 `rc` leg, the release checks, against the operator's rc output (SR_RC_DIR) and its
+# The `rc` leg, the release checks, against the operator's rc output (SR_RC_DIR) and its
 # control (SR_RC_CONTROL_DIR), read only:
 #   - verify (the executor's real-tool step): the rc accepted; the control refused by its control
 #     marker (rc.1's, which predates the marker: by stapler), and Gatekeeper (spctl) rejects the

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tests/dist/run.sh as a subject (PHASE3.md §3): green with passing cells; red with a failing
+# tests/dist/run.sh as a subject: green with passing cells; red with a failing
 # cell, a cell that skipped on macOS, or no cells; on TERM it prints the running cell's output and
 # no process of that cell is left, even one that ignores TERM (the whole group is killed).
 set -u

@@ -1,5 +1,5 @@
 #!/bin/sh
-# scripts/s7-clean-user.sh, the helper of S7's clean-user leg (PHASE3.md S7), on fixtures: no
+# scripts/s7-clean-user.sh, the helper of S7's clean-user leg, on fixtures: no
 # network, no release ID, nothing installed. Its functions are read in library mode (SR_S7_LIB=1:
 # functions only, no subcommand runs).
 #   - the wall: its pure function both ways; every test-user subcommand run as this (admin) user is

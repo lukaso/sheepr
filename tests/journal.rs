@@ -1,4 +1,4 @@
-//! Phase-2 P1: the journal (PHASE2.md §1 decisions 1-6). Every cell runs with its own test state
+//! Phase-2 P1: the journal. Every cell runs with its own test state
 //! directory (the sentinel planted), so it reads and writes nothing else.
 
 mod common;
@@ -354,7 +354,7 @@ fn a_taken_job_id_is_never_overwritten() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The state wall, live (PHASE2.md §0.2): a debug run whose environment names the operator's
+/// The state wall, live: a debug run whose environment names the operator's
 /// state (`SHEEPR_STATE`, `XDG_STATE_HOME` and `HOME` all pointing at a directory that even has
 /// a sentinel) writes nothing there and notes that it has no state: with the runner's canary as
 /// its test state (no sentinel), and with no test state at all. The control is every cell above:
@@ -559,7 +559,7 @@ fn the_status_line_is_written_once_with_a_relay() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Under the phase-1 opt-out (PHASE2.md §0.1) no journal is written: the opt-out disables the
+/// Under the phase-1 opt-out no journal is written: the opt-out disables the
 /// state outright. The control is every cell above, where the same run writes one.
 #[test]
 fn the_phase_one_opt_out_writes_no_journal() {

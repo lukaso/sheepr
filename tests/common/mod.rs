@@ -85,7 +85,7 @@ pub fn kill_marked(markers: &[&str]) {
     }
 }
 
-/// PHASE2.md §0.4: the ONE place a cell points sheepr's withheld lines at a sink of its own
+/// The ONE place a cell points sheepr's withheld lines at a sink of its own
 /// (a wall-control cell that expects a line); every other run writes to the run's sink, which
 /// the runner requires empty. Grep for `cell_sink` to find every override.
 pub fn cell_sink(cmd: &mut Command, sink: &std::path::Path) {
@@ -101,7 +101,7 @@ pub fn stopped(p: (i32, u64)) -> bool {
     out.map(|o| String::from_utf8_lossy(&o.stdout).trim_start().starts_with('T')).unwrap_or(false)
 }
 
-/// The test environment (PHASE2.md §0.4) is in place: the cargo runner (`scripts/test-env`)
+/// The test environment is in place: the cargo runner (`scripts/test-env`)
 /// started this binary with a test tag, a canary state directory (no sentinel), a withheld sink,
 /// and the debug `sheepr` first on PATH, so a nested `sheepr` found by name is this build.
 /// Checked once per test binary; every helper that names a binary calls it.

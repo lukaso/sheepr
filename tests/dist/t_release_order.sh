@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S2 and D2 step 3: the build's order, its staging dir and its one rename, in unsigned
+# The build's order, its staging dir and its one rename, in unsigned
 # mode (one sequence serves every mode), with every tool that would compile, fetch or run a
 # container as a shim: cargo, rustc, docker, lipo, vtool and npm (nothing is compiled, no Docker
 # call is made). The build runs with PATH = the shims, /usr/bin and /bin only, where no real

@@ -1,4 +1,4 @@
-//! Phase 1, step S2 (PHASE1.md): membership while running, the TERM grace, --leave-strays,
+//! Phase 1, step S2: membership while running, the TERM grace, --leave-strays,
 //! the scan's cost; macOS: the `puniq` fact and R growing from members (full cell 24).
 //! Readiness only; cleanup only by recorded identity or the iteration's marker. Every signal
 //! goes through the doors in `common` (identity-checked pid, or a child not yet reaped).
@@ -103,7 +103,7 @@ fn clean_exit(g: i32) -> Vec<String> {
     vec![format!("TERM {g}"), format!("EXIT {g}")]
 }
 
-/// §3.3 step 1: a member that exits on TERM during the grace gets no SIGKILL. The escapee's
+/// A member that exits on TERM during the grace gets no SIGKILL. The escapee's
 /// handler records the TERM, takes 300 ms, then records its EXIT: a SIGKILL during those
 /// 300 ms (the grace not honoured) leaves no EXIT line.
 #[test]
@@ -116,7 +116,7 @@ fn s2_a_member_that_exits_on_term_gets_no_kill() {
     assert!(j.alive().is_empty(), "the escapee survived");
 }
 
-/// §3.3 step 1: a member that is stopped still gets its TERM, because the TERM is followed by
+/// A member that is stopped still gets its TERM, because the TERM is followed by
 /// a CONT (a stopped process does not act on TERM until it runs). The fixture's root exits
 /// only once the escapee is stopped.
 #[test]
@@ -129,7 +129,7 @@ fn s2_a_stopped_member_still_gets_its_term() {
     assert!(j.alive().is_empty());
 }
 
-/// §3.3 step 1: the grace ends as soon as every member is gone, not at its end (2 s by
+/// The grace ends as soon as every member is gone, not at its end (2 s by
 /// default). The escapee takes 300 ms to exit on TERM; the time is measured from its TERM to
 /// sheepr's exit, so a slow start of the job under load does not count.
 #[test]
@@ -153,7 +153,7 @@ fn s2_the_grace_ends_when_the_members_are_gone() {
     assert!(took < Duration::from_millis(1000), "sheepr ended {took:?} after the TERM: the grace ran out instead of ending with its members");
 }
 
-/// §3.3 step 1: each member gets exactly one TERM (many programs treat a second TERM as "force
+/// Each member gets exactly one TERM (many programs treat a second TERM as "force
 /// quit"). The escapee counts its TERMs and ignores them, so the grace runs to its end.
 #[test]
 fn s2_each_member_gets_one_term() {
@@ -165,7 +165,7 @@ fn s2_each_member_gets_one_term() {
     assert!(j.alive().is_empty(), "the escapee survived the kill after the grace");
 }
 
-/// §3.3: the kill deadline starts after the grace, so a grace longer than the deadline still
+/// The kill deadline starts after the grace, so a grace longer than the deadline still
 /// ends with a kill (debug seam: a 300 ms deadline; the escapee ignores TERM).
 #[test]
 fn s2_the_deadline_starts_after_the_grace() {
@@ -204,7 +204,7 @@ fn s2_leave_strays_leaves_the_stray() {
 }
 
 /// `--leave-strays` applies when the command ends by itself. TERM to sheepr ends the whole
-/// job, strays included (PLAN.md §3.3).
+/// job, strays included.
 #[test]
 fn s2_leave_strays_still_kills_on_term() {
     let j = Job::new();
@@ -351,7 +351,7 @@ fn s2_the_scan_cost_stays_in_its_budget() {
     }
 }
 
-/// Full cell 24 (macOS, PLAN.md §3.2): a member (C) re-disclaims after it was observed and
+/// Full cell 24 (macOS): a member (C) re-disclaims after it was observed and
 /// starts a stray (GG) that execs only after its parent has gone (so its `puniq` is 1). GG is
 /// responsible to C, so only R growing from members catches it while C lives; C then exits
 /// and GG becomes responsible for itself, so only sticky membership keeps it. 0 survivors.
@@ -659,12 +659,12 @@ fn s2_a_nested_sheepr_under_a_relay_runs() {
     assert_eq!(st.code(), Some(0), "the nested sheepr failed");
 }
 
-/// A stated limit (PLAN.md §3.2), not a guarantee: a member that re-disclaims and dies within
+/// A stated limit, not a guarantee: a member that re-disclaims and dies within
 /// one scan tick of starting GG loses GG (GG becomes responsible for itself, its `puniq` is 1,
 /// and no scan saw it). Run by hand to measure the window: `cargo test -- --ignored`.
 #[cfg(target_os = "macos")]
 #[test]
-#[ignore = "stated limit: R growth has a one-tick window (PLAN.md §3.2)"]
+#[ignore = "stated limit: R growth has a one-tick window"]
 fn s2_limit_a_redisclaimed_member_that_dies_within_one_tick() {
     let j = Job::new();
     let st = Command::new(sheepr())

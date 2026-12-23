@@ -1,5 +1,5 @@
 #!/bin/sh
-# The release leg of ./test-all (PHASE2.md §0.5): a release build refuses to run in a test
+# The release leg of ./test-all: a release build refuses to run in a test
 # environment. Builds a release sheepr into its own target directory and runs it with HOME,
 # XDG_STATE_HOME, SHEEPR_STATE and TMPDIR all in a fresh temporary directory, and `--no-sweep`, so
 # even a release build that ignored the rule could touch nothing real (a release `run` on macOS

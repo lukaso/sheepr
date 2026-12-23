@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The platform matrix (PHASE1.md S8, PHASE2.md §0): one command, one exit code. A leg whose log
+# The platform matrix: one command, one exit code. A leg whose log
 # holds a compiler warning fails, and so does one whose log cannot be read for that check (issue
 # #10, scripts/lib/warnings.sh).
 #
@@ -23,7 +23,7 @@
 #                (cell 29(e))
 #   other-user   the suite as an unprivileged user, with a decoy of a third user that must get no
 #                signal
-#   release      a release build refuses to run in a test environment (PHASE2.md §0.5)
+#   release      a release build refuses to run in a test environment
 #   dist-linux   install.sh in the pinned Alpine (busybox wget) and slim (no downloader) images:
 #                refused with no downloader, installed with wget and with curl, as root and as a
 #                user, a checksum mismatch refused, and the README's Docker snippet
@@ -31,13 +31,13 @@
 #                the x64 package in the amd64 image (scripts/dist-linux-npm.sh), built here for
 #                amd64 in that image (needs the local amd64 base: ./test-all pull)
 #   hardened     the macOS suite against a sheepr signed ad hoc with the hardened runtime (the
-#                runtime notarization needs; PHASE3.md S1); every test binary must have run so
+#                runtime notarization needs); every test binary must have run so
 #   bundle       the phase-3 packaging cells on this Mac (tests/dist: the exec door, bundle.sh,
-#                the commit override, the npm launcher; PHASE3.md §3)
+#                the commit override, the npm launcher)
 #   pull         (not automatic) fetch the pinned images from the registry; the one step that
 #                reaches it (Docker Desktop may show a keychain prompt for its credential helper)
 #   rc           (not automatic) the rc leg: tests/rc against the operator's rc output, read
-#                only; SR_RC_DIR=<out>/vX.Y.Z-rc.N and SR_RC_CONTROL_DIR=<same>-control (PHASE3.md §3)
+#                only; SR_RC_DIR=<out>/vX.Y.Z-rc.N and SR_RC_CONTROL_DIR=<same>-control
 #   tcc          (not automatic) the macOS privacy grant through the PATH symlink: needs an
 #                installed release or rc and a click in System Settings; prints the steps
 #
@@ -46,7 +46,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
-# the pinned images (PHASE3.md D7): the same as the release build. Every `docker run` uses
+# the pinned images: the same as the release build. Every `docker run` uses
 # --pull=never (a registry call can show a keychain prompt); `./test-all pull` fetches them.
 . scripts/release.conf || exit 3
 # the amd64 base under its own local name: this Docker store keeps one platform per reference, so
@@ -116,7 +116,7 @@ record() {
   RESULTS+=("$1: $res"); echo "== $1: $res"
 }
 
-# A tag of its own for each leg (PHASE2.md §0.4): the runner adopts it, so every test process of
+# A tag of its own for each leg: the runner adopts it, so every test process of
 # the leg carries SHEEPR_TEST_TAG=<it>, and after the suite any live process that still does is
 # a leftover, whatever its name.
 legtag() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
@@ -194,7 +194,7 @@ leg_amd64() {
 # Build sheepr for amd64 in the amd64 image, into target-linux-amd64 (the suite builds into the
 # container's own dir, so this is the one writer of that build; dist-linux packs it)
 build_amd64() {
-  # built in the container's own target dir (a build into the share fails at random, PHASE2.md),
+  # built in the container's own target dir (a build into the share fails at random),
   # only the binary copied out
   leg_run build-amd64 --platform linux/amd64 -v "$ROOT":/src:ro -v "$ROOT/target-linux-amd64":/tgt "$AMD64_IMG" sh -c \
     '. /src/scripts/lib/warnings.sh && warn_lock && rm -rf /w && mkdir /w && cd /src && tar cf - --exclude=./target --exclude="./target-*" --exclude=./spike . | (cd /w && tar xmf -) && cd /w && CARGO_TARGET_DIR=/t CARGO_INCREMENTAL=0 cargo build -q --bin sheepr && mkdir -p /tgt/debug && cp /t/debug/sheepr /tgt/debug/sheepr' || return
@@ -434,13 +434,13 @@ leg_rc() {
 
 leg_tcc() {
   cat <<'TXT'
-The grant leg needs the operator (PHASE3.md S7), with a release or rc installed by its own
+The grant leg needs the operator, with a release or rc installed by its own
 install.sh (so ~/.local/bin/sheepr links into ~/Applications/Sheepr.app):
   1. Full Disk Access off for Sheepr: sheepr run -- ls ~/Library/Safari   (must be denied)
   2. Turn it on: System Settings > Privacy & Security > Full Disk Access.
   3. The same command through the link: must exit 0.
   4. Off again: denied, with no prompt.
-The clean-user half is scripts/s7-clean-user.sh (PHASE3.md S7).
+The clean-user half is scripts/s7-clean-user.sh.
 TXT
   record tcc "manual (steps printed)"
 }

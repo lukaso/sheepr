@@ -1,5 +1,5 @@
 # The checks that stand between an npm install and its first run (tests/dist/t_npm_install.sh,
-# PHASE3.md S5 cell 18); their own cells: tests/dist/t_npm_gates.sh. POSIX sh; sourced. Nothing
+# cell 18); their own cells: tests/dist/t_npm_gates.sh. POSIX sh; sourced. Nothing
 # here runs a file it judges, or any code of the package. Locals carry a prefix (the caller's
 # variables are global too).
 

@@ -1,15 +1,15 @@
-//! `sheepr kill <pid>` (PLAN.md §3.0; PHASE1.md S6): kill the proved part of a tree that
+//! `sheepr kill <pid>`: kill the proved part of a tree that
 //! sheepr did not start. No setup, so no guarantee: the proved members are the target's live
 //! descendants by the ppid chain, iterated to a fixed point, and on macOS also every live process
 //! whose original parent's uniqueid (`puniq`) belongs to a member seen alive by an earlier scan.
-//! The kill is the loop of §3.3 (TERM grace, then freeze, verify, kill, repeat, with a deadline).
+//! The kill is the loop of `sheepr run` (TERM grace, then freeze, verify, kill, repeat, with a deadline).
 //!
 //! A `sheepr` process in the proved set (an inner supervisor, or its relay) is ended first:
 //! TERM, then CONT (a stopped supervisor would never act on the TERM), then a wait of up to its
 //! grace plus the kill deadline, so that its own kill reaches escapees that this kill cannot
 //! prove. A supervisor is recognised by its executable's file name, `sheepr`.
 //!
-//! Suspects (PLAN.md §3.0, PHASE2.md D7) are listed with the proved set and killed only with
+//! Suspects are listed with the proved set and killed only with
 //! `--include-suspects`. `sheepr ps` lists the same rows and signals nothing (`kill --dry-run`).
 //!
 //! Exit codes: 0 every targeted process is gone (also: the target was already gone); 1 refused,
@@ -46,7 +46,7 @@ enum Target {
     Pid(i32),
     /// `PID:ID`: only if the pid is still that process
     PidId(i32, u64),
-    /// `j-XXXX`: a job id or a prefix of at least 4 hex digits (PHASE2.md §1 decision 4)
+    /// `j-XXXX`: a job id or a prefix of at least 4 hex digits
     Job(String),
 }
 
@@ -332,7 +332,7 @@ fn main_as(args: &[OsString], ps: bool) -> i32 {
         return 1;
     }
     let mut proved = Proved { known: HashMap::from([(t, tid)]), ever: HashSet::new(), protected };
-    // the journal as a membership fact (PHASE2.md §1 decision 12): a target that a dead job's
+    // the journal as a membership fact: a target that a dead job's
     // journal names brings its own subtree by the journal's lineage (never the rest of the job)
     let _held = match journal_subtree(t, tid, &mut proved) {
         Ok(j) => j,
@@ -356,7 +356,7 @@ fn main_as(args: &[OsString], ps: bool) -> i32 {
             }
         }
     }
-    // the suspects (PHASE2.md D7): a phase-2 source, none under the phase-1 opt-out
+    // the suspects: a phase-2 source, none under the phase-1 opt-out
     let procs = os::procs();
     let sus = if crate::seam_flag("SHEEPR_TEST_PHASE1") { Vec::new() } else { suspects((t, tid), &set, &procs, &proved.protected) };
     // what a kill with the suspects would also take: their proved trees (ps lists it)
@@ -416,7 +416,7 @@ fn main_as(args: &[OsString], ps: bool) -> i32 {
     let mut left = sus.len();
     let mut sups = sups;
     if a.include_suspects && !sus.is_empty() {
-        // the first suspect enters the kill set only after the gate (PHASE2.md §0.1)
+        // the first suspect enters the kill set only after the gate
         if crate::wall::gate().is_some() {
             for ((p, id), _) in &sus {
                 proved.known.insert(*p, *id);
@@ -524,7 +524,7 @@ pub(crate) fn human(b: u64) -> String {
     }
 }
 
-/// The suspects of target `t` (PLAN.md §3.0, PHASE2.md D7): live, same-uid processes that are
+/// The suspects of target `t`: live, same-uid processes that are
 /// not in `set` (proved), not `protected`, not PID 1 and no `sheepr`, that are orphaned (their
 /// parent is PID 1 or a `sheepr`), started after the target (a greater identity), and have a
 /// link: the session or group of the target or a proved member, or (macOS) a `puniq` that is no
@@ -536,7 +536,7 @@ fn suspects(t: (i32, u64), set: &[(i32, u64)], procs: &[Proc], protected: &[(i32
 }
 
 /// The rules of `suspects`, with the uid and "is a sheepr or a live job's member" given (for
-/// its unit cells). PHASE2.md D9 narrowed PLAN §3.0: orphaned means parent PID 1 (a child of a
+/// its unit cells). Orphaned means parent PID 1 (a child of a
 /// sheepr is its job's); a session or group led by PID 1 is no link (in a container it holds
 /// almost everything); `puniq` is evidence beside a session or group link, never a link alone
 /// (every process under one terminal app shares the responsible process).
@@ -687,7 +687,7 @@ enum JobTarget {
     Done(i32),
 }
 
-/// `kill j-XXXX` (PHASE2.md §1 decision 11): exactly one journal must match the prefix (none: 1,
+/// `kill j-XXXX`: exactly one journal must match the prefix (none: 1,
 /// several: 2, with the candidates listed). A live supervisor (pid and identity as in the header)
 /// is the target; a dead one (gone, or its pid reused) means the job is swept.
 fn job_target(prefix: &str, dry_run: bool, ps: bool) -> Result<JobTarget, i32> {

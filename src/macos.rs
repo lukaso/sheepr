@@ -1,4 +1,4 @@
-//! macOS: responsibility-based membership (PLAN.md §2, §3.1, §3.2).
+//! macOS: responsibility-based membership.
 
 use crate::steps::{Before, PreRoot, Step};
 use crate::{cstrings, kill_tree, say, Args};
@@ -78,7 +78,7 @@ pub fn uniq_version(pid: pid_t) -> Option<(u64, i32)> {
     (r == n && u.uniqueid != 0).then_some((u.uniqueid, u.idversion))
 }
 
-/// The uniqueid of the process responsible for `pid`; None means "no fact" (PLAN.md §3.2).
+/// The uniqueid of the process responsible for `pid`; None means "no fact".
 pub fn resp_uniq(pid: pid_t) -> Option<u64> {
     // Test seam (debug builds only): SHEEPR_TEST_SPI=broken makes the SPI answer "no fact".
     // Both are resolved once: the scan calls this for every process on every tick.
@@ -143,7 +143,7 @@ struct Info {
     resp: Option<u64>,
 }
 
-/// The members of the job right now (PLAN.md §3.2, macOS), updating the tracker: a live,
+/// The members of the job right now (macOS), updating the tracker: a live,
 /// same-uid process (not a zombie, not sheepr) is a member if its responsible uniqueid is in
 /// R, or its original parent's uniqueid (`puniq`) is one ever seen as a member. Iterated to a
 /// fixed point within one scan, so a chain found in one scan counts at once. A member that is
@@ -239,7 +239,7 @@ pub(crate) fn spi_active() -> bool {
     sym::<Disclaim>("responsibility_spawnattrs_setdisclaim").is_some() && resp_uniq(unsafe { libc::getpid() }).is_some()
 }
 
-/// D10 (PLAN.md §4.4): when the cwd or an argument that names an existing path is under a
+/// D10: when the cwd or an argument that names an existing path is under a
 /// privacy-protected folder that this (disclaimed) process cannot read, say how to fix it, once.
 /// Debug seam SHEEPR_TEST_TCC_PROTECTED=<dir>: that dir counts as protected and its probe fails.
 /// The probe runs in a thread and the start waits for it at most 500 ms: a file call on a dead
@@ -470,7 +470,7 @@ pub fn cmdline(pid: pid_t) -> Vec<String> {
     rest[start..].split(|&c| c == 0).take(argc).map(|a| String::from_utf8_lossy(a).into_owned()).collect()
 }
 
-/// The pid of the process responsible for `pid` (PLAN.md §4.3: resolved with dlsym).
+/// The pid of the process responsible for `pid` (resolved with dlsym).
 pub fn responsible_pid(pid: pid_t) -> Option<pid_t> {
     type RespPid = unsafe extern "C" fn(pid_t) -> pid_t;
     let f: RespPid = sym("responsibility_get_pid_responsible_for_pid")?;
@@ -493,7 +493,7 @@ fn responsible_to(r: u64) -> Vec<(pid_t, u64)> {
 }
 
 
-/// PLAN.md §3.1: re-exec this process with SETEXEC + disclaim, so it becomes responsible for
+/// Re-exec this process with SETEXEC + disclaim, so it becomes responsible for
 /// itself and for everything it spawns. Returns false when the SPI is unavailable (fallback).
 fn become_responsible(argv0: &[OsString], caller_mask: &libc::sigset_t) -> bool {
     let me = unsafe { libc::getpid() };
@@ -501,7 +501,7 @@ fn become_responsible(argv0: &[OsString], caller_mask: &libc::sigset_t) -> bool 
         Some((u, _)) => u,
         None => return false,
     };
-    // At most one attempt (PLAN.md §3.1): the re-exec carries this pid in REEXEC_MARK. With the
+    // At most one attempt: the re-exec carries this pid in REEXEC_MARK. With the
     // mark ours, the attempt happened: it took effect if this process is now responsible for
     // itself, else fall back (never loop). Without the mark there is always one attempt: a
     // process whose responsible process has died also reads as responsible for itself, and its
@@ -546,7 +546,7 @@ fn become_responsible(argv0: &[OsString], caller_mask: &libc::sigset_t) -> bool 
 
 /// Spawn the root. Its signal dispositions are the caller's (sheepr changes none except
 /// SIGCHLD, set to default: `#![no_main]`, see main.rs), and its mask is set to the caller's
-/// with SETSIGMASK (sheepr itself runs with TERM and SIGCHLD blocked). PLAN.md §3.1, cell 23.
+/// with SETSIGMASK (sheepr itself runs with TERM and SIGCHLD blocked). Cell 23.
 /// Spawn the root with the caller's mask. `suspended`: it starts stopped before its first
 /// instruction, so its identity can be read before it can start or leave anything.
 fn spawn(cmd: &[OsString], disclaim_root: bool, suspended: bool, caller_mask: &libc::sigset_t) -> Result<pid_t, PreRoot> {
@@ -611,7 +611,7 @@ fn my_relay() -> Option<pid_t> {
 /// The fresh supervisor has a uniqueid nothing else refers to. Returns Some(code) in the relay,
 /// None in the supervisor.
 ///
-/// The relay, as on Linux (PLAN.md §3.1): forwards TERM; forwards HUP only when it is the
+/// The relay, as on Linux: forwards TERM; forwards HUP only when it is the
 /// session leader; never forwards INT (a terminal INT reaches the whole group); dies the way
 /// the supervisor died. macOS has no PDEATHSIG, so the supervisor watches the relay itself and
 /// raises TERM when it dies (`relay_gone`).
@@ -735,7 +735,7 @@ fn relay_loop(sup: pid_t, relay: pid_t, watch_term: bool) -> crate::steps::SupEn
                         // relay's pid alone); never a CONT to a running supervisor, which could
                         // call off a new stop
                         if stopped(sup) {
-                            libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                            libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
                         }
                     }
                     continue;
@@ -753,13 +753,13 @@ fn relay_loop(sup: pid_t, relay: pid_t, watch_term: bool) -> crate::steps::SupEn
             // the job is ending: continue the supervisor unconditionally
             // only a TERM the caller did not ignore
             if watch_term && crate::consume(libc::SIGTERM) {
-                libc::kill(sup, libc::SIGTERM); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
-                libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                libc::kill(sup, libc::SIGTERM); // raw signal site: the relay's own child, the supervisor
+                libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
             }
             if crate::consume(libc::SIGHUP) && libc::getsid(0) == relay {
-                libc::kill(sup, libc::SIGHUP); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                libc::kill(sup, libc::SIGHUP); // raw signal site: the relay's own child, the supervisor
                 if stopped(sup) {
-                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
                 }
             }
             // never forwarded: the terminal sent it to the group. Not with --forward-int-to-root
@@ -783,7 +783,7 @@ fn relay_loop(sup: pid_t, relay: pid_t, watch_term: bool) -> crate::steps::SupEn
 /// NOTE_EXIT (or ESRCH when registering it). The parent pid is a fallback only when kqueue is
 /// unusable: a debugger's attach also changes it.
 fn relay_died() {
-    unsafe { libc::raise(libc::SIGTERM) }; // raw signal site: this process (PHASE2.md §0.3)
+    unsafe { libc::raise(libc::SIGTERM) }; // raw signal site: this process
 }
 
 /// The one wait on the root, the macOS recorder (#17): every reap of the root goes through here,
@@ -857,7 +857,7 @@ fn reap_after_kill(root: pid_t) {
     crate::note(format!("root-after-kill {how}"));
 }
 
-/// The event loop's wait (PHASE1.md §1): returns the root's end (a lost wait included), or None
+/// The event loop's wait: returns the root's end (a lost wait included), or None
 /// if the job must be ended because of TERM or a cap; and whether the loop's own waits took the
 /// root's end (also when a TERM in the same pass ended the job: then nothing polls for the root
 /// after the kill, review of slice 1, P2-2). INT and HUP are forwarded (`Interrupts`), never an end.
@@ -1181,7 +1181,7 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Pre, Before> {
         return Err(PreRoot::new(Step::ContBlocked, None, "--require-journal: the caller blocks SIGCONT, so the command would run before its journal line is written; unblock SIGCONT, or run without --require-journal").into());
     }
     relay_if_needed(sig)?;
-    // registration (PLAN.md §3.2): with every enclosing supervisor, before the disclaim;
+    // registration: with every enclosing supervisor, before the disclaim;
     // the re-exec'd image (already responsible for itself) does not register again
     // (the re-exec'd image is known by the mark, never by responsibility: a process whose
     // responsible process died also reads as responsible for itself)
@@ -1207,7 +1207,7 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Pre, Before> {
     crate::status::cloexec(); // after the SETEXEC, which the fd had to survive
     crate::status::set_tracking(if ok { "responsibility" } else { "puniq" });
     if a.inherit {
-        // a phase-2 source (PHASE2.md D1): the job is tracked by `puniq` and ever-seen
+        // a phase-2 source: the job is tracked by `puniq` and ever-seen
         // facts only, so the test wall's latch comes on (a no-op in a release build);
         // under the phase-1 opt-out the source is disabled outright: nothing starts
         if crate::wall::gate().is_none() {
@@ -1290,7 +1290,7 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Pre, Before> {
     // has only `puniq` = the root as its fact, even if the root exits before any scan
     // Suspended, unless the caller blocks SIGCONT: then the resuming CONT would stay
     // pending in the root, a signal its caller never sent. That case keeps the race of
-    // a root that exits before its identity is read (PLAN.md §3.2).
+    // a root that exits before its identity is read.
     let cont_blocked = unsafe { libc::sigismember(&sig.caller_mask, libc::SIGCONT) } == 1;
     // Every signal is held from the spawn until the root's identity is read, so nothing
     // can end or stop sheepr in between (a stop and the job's CONT would resume the
@@ -1328,12 +1328,12 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Pre, Before> {
     if crate::seam_flag("SHEEPR_TEST_CONT_ROOT_EARLY") {
         // debug seam: an outside CONT (any SIGCONT: GNU timeout's TERM+CONT to the group, a plain
         // kill -CONT) runs the suspended root now, with no stop
-        unsafe { libc::kill(root, libc::SIGCONT) }; // raw signal site: the root this supervisor spawned (PHASE2.md §0.3)
+        unsafe { libc::kill(root, libc::SIGCONT) }; // raw signal site: the root this supervisor spawned
     }
     crate::seam_sleep("SHEEPR_TEST_SLEEP_AFTER_SPAWN_MS");
     crate::seam_hold("SHEEPR_TEST_HOLD_AFTER_SPAWN");
     if crate::seam_flag("SHEEPR_TEST_KILL_BEFORE_ROOT_JOURNAL") {
-        unsafe { libc::raise(libc::SIGKILL) }; // raw signal site: this process (PHASE2.md §0.3)
+        unsafe { libc::raise(libc::SIGKILL) }; // raw signal site: this process
     }
     // the root's line, before the resuming CONT: the root is journaled before it runs (debug
     // seam SHEEPR_TEST_FAIL_STEP=root-identity: its identity reads as unreadable)
@@ -1388,7 +1388,7 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Pre, Before> {
 /// records nothing (it was never resumed by sheepr).
 fn kill_suspended_root(root: pid_t) {
     unsafe {
-        libc::kill(root, libc::SIGKILL); // raw signal site: the root this supervisor spawned (PHASE2.md §0.3)
+        libc::kill(root, libc::SIGKILL); // raw signal site: the root this supervisor spawned
         let mut st = 0;
         libc::waitpid(root, &mut st, 0);
     }
@@ -1424,7 +1424,7 @@ fn responsible(a: &Args, sig: &crate::Signals, s: Started) -> i32 {
                     let _ = std::fs::File::create(f);
                 }
             }
-            unsafe { libc::kill(root, libc::SIGCONT) }; // raw signal site: the root this supervisor spawned (PHASE2.md §0.3)
+            unsafe { libc::kill(root, libc::SIGCONT) }; // raw signal site: the root this supervisor spawned
         }
     }
     // On an early end the signals that end sheepr stay held through the kill and the
@@ -1442,7 +1442,7 @@ fn responsible(a: &Args, sig: &crate::Signals, s: Started) -> i32 {
         t.known.iter().map(|(&p, &id)| (p, id)).collect()
     };
     // a registration: the peer joins R only if it is a member now, by the scan's own
-    // function (PLAN.md §3.2 step 3)
+    // function (`members`)
     let mut admit = |u: u64, commit: bool| -> bool {
         let mut t = tracker.borrow_mut();
         if !commit {
@@ -1450,7 +1450,7 @@ fn responsible(a: &Args, sig: &crate::Signals, s: Started) -> i32 {
             journal.borrow_mut().record(&found);
             return t.ever.contains(&u);
         }
-        // the first fact of this source enters R only after the gate (PHASE2.md §0.1)
+        // the first fact of this source enters R only after the gate
         if crate::wall::gate().is_none() {
             return false;
         }

@@ -1,4 +1,4 @@
-//! `sheepr sweep [--owner X] [--strict]` (PLAN.md §3.5; PHASE2.md §3): end what dead jobs left
+//! `sheepr sweep [--owner X] [--strict]`: end what dead jobs left
 //! behind, from their journals.
 //!
 //! Only this boot's and this pid namespace's folder is read, after its ownership checks (the state
@@ -17,7 +17,7 @@
 //! sheepr supervisor is ended first (TERM, CONT, then its grace plus the deadline); then the
 //! freeze-and-kill loop, without a TERM grace. The journal is removed when every candidate is gone.
 //!
-//! Reading a journal is a phase-2 source: the sweep takes the wall's token first (PHASE2.md §0.1),
+//! Reading a journal is a phase-2 source: the sweep takes the wall's token first,
 //! and does nothing under the phase-1 opt-out.
 //!
 //! Exit codes: 0 done, also when there is nothing to sweep: no state directory, no boot id that is
@@ -137,7 +137,7 @@ impl Skip {
     }
 
     /// A live job's journal, for the auto-sweep and `kill`: its lock is held, it went, or any
-    /// other lock error (fail safe, PLAN.md §3.5: the class `sweep --strict` counts a lock error
+    /// other lock error (fail safe: the class `sweep --strict` counts a lock error
     /// in is for its exit code and its line only, round 3's N7).
     pub fn live(&self) -> bool {
         matches!(self, Skip::Live | Skip::Gone | Skip::Counted(Cause::Error(Stage::Lock | Stage::Stat, _)))
@@ -332,7 +332,7 @@ pub fn open(path: &Path) -> Result<Journal, Skip> {
     Ok(j)
 }
 
-/// `open`, then the fences every reader keeps (PHASE2.md §3.1): the header's boot id and pid
+/// `open`, then the fences every reader keeps: the header's boot id and pid
 /// namespace are this ones, and the journal has no leave-strays mark.
 pub fn open_fenced(path: &Path) -> Result<Journal, Skip> {
     let j = open(path)?;
@@ -743,7 +743,7 @@ fn reap_bases() -> Vec<PathBuf> {
     vec![base]
 }
 
-/// The auto-sweep before a `sheepr run` (PHASE2.md §3.5-§3.7): the same owner's dead jobs,
+/// The auto-sweep before a `sheepr run`: the same owner's dead jobs,
 /// within 200 ms between journals. A state folder it cannot use, and a journal it cannot read
 /// or will not act on for safety (another user's, another boot's header), is a note that names
 /// it (issue #15); another owner's journal and a kept one are skipped silently, as they should

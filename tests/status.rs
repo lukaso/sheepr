@@ -1,5 +1,5 @@
-//! Phase-2 P2: `--status-fd` (PLAN.md §3.1; PHASE2.md §1 decision 8), the exit-code order, the
-//! kill report (PLAN.md §10.4) and `--quiet`. Cells read the status JSON, exit codes, pids on
+//! Phase-2 P2: `--status-fd`, the exit-code order, the
+//! kill report and `--quiet`. Cells read the status JSON, exit codes, pids on
 //! stderr and the trace; never the report's wording.
 
 mod common;

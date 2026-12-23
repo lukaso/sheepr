@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §1.1: the exec door. Every fixture in tests/fixtures/exec-guard.tsv goes through the
+# The exec door. Every fixture in tests/fixtures/exec-guard.tsv goes through the
 # door with the recording seam, so nothing is ever run: an allowed file is recorded, a refused one
 # leaves the recording empty. Also: a lying `codesign` first on PATH (with a test variable set)
 # cannot answer for the door, which calls /usr/bin/codesign by absolute path.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The macOS release archive (PHASE3.md §1.5).
+# The macOS release archive.
 #
 #   archive.sh make APP OUT.tar.gz          tar APP (Sheepr.app) with no xattrs, ACLs or mac
 #                                           metadata, owners 0/0 with no names

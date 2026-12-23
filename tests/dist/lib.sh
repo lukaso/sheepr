@@ -1,7 +1,7 @@
-# Helpers for the phase-3 shell cells (PHASE3.md §1). POSIX sh; sourced.
+# Helpers for the phase-3 shell cells. POSIX sh; sourced.
 #
 # Fixtures with the release bundle ID are built only under /private/tmp/sr-p3-fixtures.XXXXXX
-# (Launch Services does not index it, PLAN.md §4.4) and are never executed: a run of a
+# (Launch Services does not index it) and are never executed: a run of a
 # mismatching build with the release ID switches off the operator's real privacy grant.
 
 SR_ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
@@ -9,6 +9,18 @@ FAILS=0
 fail() { echo "FAIL: $*"; FAILS=$((FAILS + 1)); }
 pass() { echo "ok: $*"; }
 finish() { [ "$FAILS" -eq 0 ] && { echo "PASS $(basename "$0")"; exit 0; }; echo "RED $(basename "$0"): $FAILS"; exit 1; }
+
+# notary_steps FILE: FILE holds the four commands that make the notary keychain, each on a line of its
+# own, with nothing of one maintainer's account in them, and says which password notarytool asks for
+notary_steps() {
+  nk_='"$HOME/Library/Keychains/sheepr-notary.keychain-db"'
+  for nl_ in "security create-keychain $nk_" "security set-keychain-settings -l -u -t 300 $nk_" \
+    "xcrun notarytool store-credentials sheepr-notary --apple-id YOUR-APPLE-ID --team-id YOUR-TEAM-ID --keychain $nk_" \
+    "security lock-keychain $nk_"; do
+    grep -qxF -- "  $nl_" "$1" || return 1
+  done
+  grep -q 'app-specific password' "$1"
+}
 
 # fx_dir: a fresh fixture directory, removed at exit.
 fx_dir() {

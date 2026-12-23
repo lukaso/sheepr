@@ -1,4 +1,4 @@
-//! Phase-2 P5: registration of nested runs (PLAN.md §3.2, PHASE2.md decision 13 and D5).
+//! Phase-2 P5: registration of nested runs.
 //!
 //! Cell 15: an inner `sheepr run` started through a fast double fork (and through a Node and a
 //! Python launcher on macOS) is killed with SIGKILL; then the outer is ended; the inner job's
@@ -105,7 +105,7 @@ fn trial(d: &Path, esc: &Path, sups: &[PathBuf], launch: &[String]) -> Result<bo
     let mut o = Command::new(sheepr()).args(["run", "--"]).args(launch).env("SHEEPR_TEST_TRACE", &trace).stdin(Stdio::null()).spawn().unwrap();
     let ok = wait_until(20, || records(esc).len() == 1 && sups.iter().all(|s| !records(s).is_empty()));
     let g = records(esc).first().copied();
-    // past the stated loss window (PLAN.md §3.2: one 250 ms scan): a child born to a registered
+    // past the stated loss window (one 250 ms scan): a child born to a registered
     // inner is tied to the outer by a scan while the inner lives; the inner is killed only after
     std::thread::sleep(Duration::from_millis(800));
     let sup_ids: Vec<(i32, u64)> = sups.iter().filter_map(|s| records(s).first().copied()).collect();
@@ -439,7 +439,7 @@ fn a_non_member_with_the_nonce_is_refused() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The wall control for registration (PHASE2.md §0.1): an untagged member registers (the root
+/// The wall control for registration: an untagged member registers (the root
 /// itself, after `env -i`); the accepted registration turns the latch on, so the job's kill
 /// withholds every signal to it (a `withheld` line names it). No state dir: no other phase-2
 /// source runs.

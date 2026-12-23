@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md D9: the npm launcher (npm/sheepr/bin/sheepr) is POSIX sh and execs the platform
+# The npm launcher (npm/sheepr/bin/sheepr) is POSIX sh and execs the platform
 # executable. Through it the process keeps its pid (cell 18), and the whole signal disposition
 # table, the signal mask, O_NONBLOCK on fds 0-2 and the environment equal a direct run, for three
 # callers (default; HUP INT TERM ignored; TERM USR1 blocked), with stdout a pipe. Both npm layouts

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S4: the Homebrew cask, rendered from packaging/homebrew/sheepr.rb.in by
+# The Homebrew cask, rendered from packaging/homebrew/sheepr.rb.in by
 # scripts/lib/render-cask.sh (what release.sh build runs). The rendered file is evaluated in Ruby
 # with a stand-in `cask` DSL that records each stanza, and each stanza is checked against what the
 # release makes: the url, with the version resolved, is the published archive (one of the five

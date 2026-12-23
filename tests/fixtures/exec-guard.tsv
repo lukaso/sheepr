@@ -1,4 +1,4 @@
-# The exec door's fixtures (PHASE3.md §1.1). One per line: name, the door's verdict, install.sh's
+# The exec door's fixtures. One per line: name, the door's verdict, install.sh's
 # verdict (S3). allow = the door runs it; refuse = it never runs. Built by tests/dist/lib.sh.
 dev_bundle	allow	refuse
 dev_bare	allow	refuse

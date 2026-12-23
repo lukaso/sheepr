@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S2 and §1.1–§1.4: scripts/lib/sign.sh, dry. Every tool is a shim that records its argv
+# scripts/lib/sign.sh, dry. Every tool is a shim that records its argv
 # and environment; HOME is a temp dir (so the real key cannot be reached: the guard checks it);
 # a decoy password is in the caller's environment. The end state of a dry signing run is the
 # door's refusal of the bundle the shim "signed" (the real /usr/bin/codesign sees it unsigned):
@@ -142,10 +142,10 @@ grep -q '^notify ' "$S/calls" && fail "the control mode notified: $(grep '^notif
 : > "$FX/unlock.fail"; run u; rc=$?; rm -f "$FX/unlock.fail"
 [ $rc = 1 ] && ! grep -q notarytool "$S/calls" && [ "$(tail -1 "$S/calls")" = "security lock-keychain $KC" ] && grep -q 'was not unlocked' "$FX/out.u" \
   && pass "a failed unlock: stopped (1) before notarytool, the keychain locked, the unlock named" || fail "failed unlock: rc=$rc calls=$(tr '\n' ';' < "$S/calls")"
-# 2c. no notary keychain: stops before any keychain call, names D2
+# 2c. no notary keychain: stops before any keychain call, and says how to make one (four commands, for any Apple account)
 mv "$KC" "$KC.away"; run m; rc=$?; mv "$KC.away" "$KC"
-[ $rc = 1 ] && ! grep -q -e 'keychain' -e notarytool -e '^codesign' "$S/calls" 2>/dev/null && grep -q 'D2' "$FX/out.m" \
-  && pass "no notary keychain: stopped (1) before any keychain or signing call, D2 named" || fail "missing keychain: rc=$rc $(tail -1 "$FX/out.m") calls=$(tr '\n' ';' < "$S/calls" 2>/dev/null)"
+[ $rc = 1 ] && ! grep -q -e 'keychain' -e notarytool -e '^codesign' "$S/calls" 2>/dev/null && notary_steps "$FX/out.m" \
+  && pass "no notary keychain: stopped (1) before any keychain or signing call, the commands that make one named" || fail "missing keychain: rc=$rc $(tail -1 "$FX/out.m") calls=$(tr '\n' ';' < "$S/calls" 2>/dev/null)"
 # 2e. the lock after the last notarytool call fails: loud (names the file), the build fails
 : > "$FX/lock.fail"; run l; rc=$?; rm -f "$FX/lock.fail"
 [ $rc = 1 ] && grep -q "could not lock the notary keychain $KC" "$FX/out.l" && ! grep -q 'stapler' "$S/calls" \

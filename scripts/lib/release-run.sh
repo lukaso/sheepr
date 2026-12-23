@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run a release or rc sheepr in a cell (PHASE3.md S1; PHASE2.md §0.5 carried over). A release
+# Run a release or rc sheepr in a cell. A release
 # build has no test tag latch and no state wall, so the cell is walled here instead:
 #
 #   release-run.sh HOME-DIR BINARY [SUBCOMMAND ARGS...]
@@ -11,7 +11,7 @@
 # - only run, doctor, ps, strays (without --kill), --version and help are allowed: kill, sweep
 #   and strays --kill aim at processes the cell did not start;
 # - --inherit-terminal-permissions (before `--`) is refused: its responsible process is the
-#   terminal app, whose other processes a defect could reach (PHASE2.md's T is not here);
+#   terminal app, whose other processes a defect could reach (the inherit cells' own test-made terminal is not here);
 # - `run` gets --no-sweep;
 # - BINARY runs through the exec door (SR_EXEC_RECORD is passed to it, so refusals can be tested).
 set -u

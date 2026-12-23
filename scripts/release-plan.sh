@@ -1,5 +1,5 @@
 #!/bin/sh
-# The publish planner (PHASE3.md §1.2). Pure: it reads files and the local git, and prints the
+# The publish planner. Pure: it reads files and the local git, and prints the
 # exact GitHub calls `release.sh publish` makes (also inside `release.sh ship`, after its push), or
 # refuses.
 #

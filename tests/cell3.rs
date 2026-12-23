@@ -1,4 +1,4 @@
-//! Cells 3 and 7-lite (PLAN.md §6): escapees that must not survive `sheepr run`.
+//! Cells 3 and 7-lite: escapees that must not survive `sheepr run`.
 //!
 //! The checker counts a survivor if EITHER a recorded `<pid> <identity>` is still that same
 //! process (sheepr::ident), OR a live process carries the iteration's unique argv marker.
@@ -240,7 +240,7 @@ fn cell7_a_fast_fork_chain_leaves_no_survivor() {
     assert_eq!(o.survivors, 0, "{} fast chains of 30 survived", o.survivors);
 }
 
-/// Cells 24-lite and 20 (PLAN.md §3.2 sticky membership, §3.3 step 6 deadline): a member
+/// Cells 24-lite and 20 (sticky membership, the kill deadline): a member
 /// sheepr saw but could not kill must be reported at the deadline (exit 125, its pid on
 /// stderr), never declared clean. Debug-only seams: SHEEPR_TEST_FORGET=1 hides every member
 /// after its first sighting (it "lost its fact"), SHEEPR_TEST_NOKILL=1 makes every signal

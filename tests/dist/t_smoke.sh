@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S7: scripts/smoke.sh against a release build of sheepr (it names what it tests; cell
+# scripts/smoke.sh against a release build of sheepr (it names what it tests; cell
 # 1, cell 3 and the control all pass), and against stand-in "sheepr"s, each of which must fail
 # the smoke on the named row: one that only runs the command (cell 3: survived), one that runs it
 # with no PATH so the escapee never starts (cell 3: did not start), one that changes the exit code

@@ -1,4 +1,4 @@
-//! Linux: subreaper-based membership (PLAN.md §2, §3.1, §3.2).
+//! Linux: subreaper-based membership.
 //!
 //! With PR_SET_CHILD_SUBREAPER, every orphan in the tree is reparented to this supervisor
 //! (measured in round 1, also as non-root in a default container), so the tree is exactly
@@ -46,7 +46,7 @@ fn group_pids(pg: i32) -> Vec<i32> {
 /// TERM), `kill` proves them and kills them with its tree, and exits 0. An inner supervisor without
 /// its subreaper (`--mode none`, or its prctl failed: degraded) whose caller ignores TERM can
 /// leave escapees that were already orphaned out of the tree before `kill` saw them; `kill` then
-/// still exits 0, without a report (stated in PHASE1.md, S6 review round 7).
+/// still exits 0, without a report (a stated limit, S6 review round 7).
 pub const ADOPTS_ESCAPEES: bool = true;
 
 /// Fields of /proc/<pid>/stat after "comm)" (field 3 is index 0).
@@ -330,7 +330,7 @@ extern "C" {
     static environ: *const *mut libc::c_char;
 }
 
-/// The root, started through the shim (PHASE2.md §1 decision 7): its pid, the write end of its
+/// The root, started through the shim: its pid, the write end of its
 /// go pipe (the go byte is sent once the root is journaled), and the read end of its error pipe
 /// (an exec failure is reported there; EOF means it exec'd).
 pub struct Root {
@@ -482,7 +482,7 @@ fn read_line(fd: i32, ms: i32) -> Result<String, Unanswered> {
 /// Start the root through the shim with every signal blocked; it runs its command only after
 /// `Root::go`. Its signal dispositions are the caller's (sheepr changes none except SIGCHLD,
 /// `#![no_main]`, see main.rs); the shim restores the caller's mask as its last step before the
-/// exec (PLAN.md §3.1, cell 23). posix_spawn also avoids running Rust code in a forked child.
+/// exec. posix_spawn also avoids running Rust code in a forked child.
 fn spawn(cmd: &[OsString], caller_mask: &libc::sigset_t) -> Result<Root, PreRoot> {
     // (a NUL in an argument cannot come from a C argv: unreachable from a shell, kept as 125)
     let argv: Vec<CString> = cstrings(cmd).map_err(|e| PreRoot::new(Step::Usage, None, e))?;
@@ -567,7 +567,7 @@ fn spawn(cmd: &[OsString], caller_mask: &libc::sigset_t) -> Result<Root, PreRoot
         // for, never a SIGKILL that could take its place; any other is killed first
         unsafe { libc::close(go[1]) };
         if !matches!(line, Err(Unanswered::Eof)) {
-            unsafe { libc::kill(pid, libc::SIGKILL) }; // raw signal site: the shim this supervisor spawned (PHASE2.md §0.3)
+            unsafe { libc::kill(pid, libc::SIGKILL) }; // raw signal site: the shim this supervisor spawned
         }
         let mut st = 0;
         let reaped = unsafe { libc::waitpid(pid, &mut st, 0) } == pid;
@@ -593,7 +593,7 @@ fn spawn(cmd: &[OsString], caller_mask: &libc::sigset_t) -> Result<Root, PreRoot
     Ok(Root { pid, go: go[1], err: er[0] })
 }
 
-/// `sheepr __root GO ERR SUP MASK NONCE -- cmd...` (PHASE2.md §1 decision 7): the root before
+/// `sheepr __root GO ERR SUP MASK NONCE -- cmd...`: the root before
 /// its exec. Every signal is blocked on entry (the supervisor's spawn attribute). It sets
 /// PR_SET_PDEATHSIG(SIGKILL), checks that its parent is the supervisor, answers the handshake,
 /// waits for the go byte (EOF: the supervisor is gone, so it never execs), closes its pipe ends
@@ -761,7 +761,7 @@ fn default_path() -> Vec<u8> {
     buf
 }
 
-/// A signalfd for `set` (PHASE1.md §1.1): CLOEXEC, so it never leaks into the root, and
+/// A signalfd for `set`: CLOEXEC, so it never leaks into the root, and
 /// non-blocking, so draining it never blocks. Returns -1 if unavailable (then: poll).
 fn signal_fd(set: &libc::sigset_t) -> i32 {
     unsafe { libc::signalfd(-1, set, libc::SFD_CLOEXEC | libc::SFD_NONBLOCK) }
@@ -793,7 +793,7 @@ fn poll_fd(fd: i32, ms: i32) {
 /// anything else: the child is a fresh supervisor with no children; this process becomes the
 /// relay. Returns Some(code) in the relay, None in the supervisor.
 ///
-/// The relay (PLAN.md §3.1):
+/// The relay:
 /// - forwards TERM to the supervisor (a TERM that also reached the supervisor through the
 ///   process group is harmless: it means "end the job" twice);
 /// - forwards HUP only when it is the session leader (then only it gets HUP when the terminal
@@ -856,7 +856,7 @@ fn relay_if_needed(sig: &crate::Signals) -> Result<Option<i32>, Before> {
                 // has stopped the job and itself, the relay stops with the same signal, so the
                 // shell, which waits on the relay, sees the job stopped exactly then (S5 review).
                 // The supervisor's stop wakes it at once: SIGCHLD is on its signalfd.
-                // the relay's own loop on a signalfd (PHASE1.md S1), created after the fork
+                // the relay's own loop on a signalfd, created after the fork
                 let fd = signal_fd(&set);
                 crate::seam_sleep("SHEEPR_TEST_SLEEP_RELAY_BEFORE_FORWARD_MS");
                 loop {
@@ -882,7 +882,7 @@ fn relay_if_needed(sig: &crate::Signals) -> Result<Option<i32>, Before> {
                                 // the relay's pid alone); never a CONT to a running supervisor,
                                 // which could call off a new stop
                                 if stopped(sup) {
-                                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
                                 }
                             }
                             continue;
@@ -913,13 +913,13 @@ fn relay_if_needed(sig: &crate::Signals) -> Result<Option<i32>, Before> {
                             // ignored TERM on the signalfd; forwarding it with a CONT would call
                             // off a stop in progress)
                             libc::SIGTERM if sig.watch_term => {
-                                libc::kill(sup, libc::SIGTERM); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
-                                libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                                libc::kill(sup, libc::SIGTERM); // raw signal site: the relay's own child, the supervisor
+                                libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
                             }
                             libc::SIGHUP if libc::getsid(0) == relay => {
-                                libc::kill(sup, libc::SIGHUP); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                                libc::kill(sup, libc::SIGHUP); // raw signal site: the relay's own child, the supervisor
                                 if stopped(sup) {
-                                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor (PHASE2.md §0.3)
+                                    libc::kill(sup, libc::SIGCONT); // raw signal site: the relay's own child, the supervisor
                                 }
                             }
                             // SIGCHLD, INT (never forwarded, also with --forward-int-to-root: a late
@@ -944,7 +944,7 @@ fn abandon_shim(shim: &mut Root) {
     while unsafe { libc::waitpid(root, std::ptr::null_mut(), libc::WNOHANG) } == 0 {
         if std::time::Instant::now() > end {
             unsafe {
-                libc::kill(root, libc::SIGKILL); // raw signal site: the shim this supervisor spawned (PHASE2.md §0.3)
+                libc::kill(root, libc::SIGKILL); // raw signal site: the shim this supervisor spawned
                 libc::waitpid(root, std::ptr::null_mut(), 0);
             }
             break;
@@ -977,7 +977,7 @@ fn pre_root(a: &Args, sig: &crate::Signals) -> Result<Started, Before> {
     if let Some((why, errno)) = proc_check() {
         return Err(PreRoot::new(Step::Proc, errno, format!("{why}, so sheepr cannot tell which processes are this job's. Mount a /proc for this pid namespace (for example unshare --mount-proc). Nothing was started.")).into());
     }
-    // PHASE2.md §1 decision 7: an inherited PR_SET_PDEATHSIG (this run is another run's command)
+    // an inherited PR_SET_PDEATHSIG (this run is another run's command)
     // becomes SIGTERM, so the outer's death is an orderly kill of this job, never a SIGKILL that
     // leaves it; a run that inherited none sets none
     unsafe {
@@ -1073,7 +1073,7 @@ pub fn run(a: &Args, sig: &crate::Signals) -> i32 {
         journal.borrow_mut().record(&found);
         found
     };
-    // The event loop's wait (PHASE1.md §1): a signalfd on CHLD and the watched signals (all
+    // The event loop's wait: a signalfd on CHLD and the watched signals (all
     // blocked by setup_signals), drained on every wake so each signal is consumed exactly once;
     // the waitpid(-1, WNOHANG) loop reaps the root and adopted orphans. One fixed order when
     // events coincide (round-7 P3-F4): TERM, then the root's exit, then INT/HUP. No signalfd:
@@ -1081,7 +1081,7 @@ pub fn run(a: &Args, sig: &crate::Signals) -> i32 {
     let fd = signal_fd(&sig.wait_set());
     crate::seam_sleep("SHEEPR_TEST_SLEEP_AFTER_REGISTER_MS");
     let mut exited: Option<libc::c_int> = None;
-    // membership while running (PLAN.md §3.2): a member seen on any tick is killed at the end
+    // membership while running: a member seen on any tick is killed at the end
     // even if it is no longer a descendant by then (sticky, by identity)
     let mut tracker = crate::Tracker::default();
     let mut ints = crate::Interrupts::new(a, relay);

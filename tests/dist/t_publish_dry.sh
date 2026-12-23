@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §1.2: release.sh's publish executor, dry (`__publish-dry`: gh and git are stand-ins
+# release.sh's publish executor, dry (`__publish-dry`: gh and git are stand-ins
 # given by path under /private/tmp/sr-p3-fixtures.*, never the real ones; verify is not run; the
 # confirmations come from a script). In the operator's locale (it sorts SHA256SUMS after install.sh;
 # release.sh sets LC_ALL=C) and with decoy tokens in the environment:

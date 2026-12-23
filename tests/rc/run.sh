@@ -1,5 +1,5 @@
 #!/bin/sh
-# The rc leg (PHASE3.md §3): cells that run against the operator's rc output, read only.
+# The rc leg: cells that run against the operator's rc output, read only.
 #   SR_RC_DIR=<out>/vX.Y.Z-rc.N SR_RC_CONTROL_DIR=<out>/vX.Y.Z-rc.N-control sh tests/rc/run.sh
 # Both directories are required (a missing one is a failure, never a skip). The cells copy what
 # they change into /private/tmp/sr-p3-fixtures.*; they never write into either directory, never

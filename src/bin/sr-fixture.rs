@@ -4,7 +4,7 @@
 //! is a number such as `29.0123456`, unique to one test iteration, so a leak ends by itself
 //! after at most 29 s.
 //!
-//! Modes (PLAN.md §6):
+//! Modes:
 //! - `escape M R`: cell 3, shape "root waits". The root forks C; C calls setsid, forks G,
 //!   passes G's pid up a pipe and exits at once; the root records G and exits. The root is the
 //!   recorder because sheepr never kills it before it exits (a C or G recorder can be killed
@@ -24,7 +24,7 @@
 //! - `exec-chld-ignored PROG ARGS...`: set SIGCHLD to ignored, then exec PROG. Shells cannot
 //!   do this (`trap '' CHLD` leaves SIGCHLD handled), so the SIGCHLD test needs it.
 //! - `print-mask`: print the numbers of the blocked signals, one per line.
-//! - `test-env TESTBIN ARGS...`: the cargo runner's body (`scripts/test-env`, PHASE2.md §0.4).
+//! - `test-env TESTBIN ARGS...`: the cargo runner's body (`scripts/test-env`).
 //!   Runs TESTBIN with the test environment: a tag (`SHEEPR_LEG_TAG` if set, else 128 random
 //!   bits) in `SHEEPR_TEST_TAG`, a canary `SHEEPR_TEST_STATE` without the sentinel, a
 //!   withheld sink in `SHEEPR_TEST_SINK`, and first on PATH a directory whose `sheepr` is a
@@ -42,15 +42,15 @@
 //!   responsible for itself), starts a stray GG (fork G; G: setsid, fork GG, exit; GG waits
 //!   50 ms, so it execs after it was reparented, then runs `/bin/sleep M`), lives 700 ms more
 //!   and exits. Only R growing from members (C) and sticky membership (GG after C is gone)
-//!   keep GG a member (PLAN.md §3.2, cell 24).
+//!   keep GG a member.
 //! - `puniq-only M R` (macOS): the root forks D; D re-execs itself with the disclaim
 //!   (responsible for itself) and then runs `/bin/sleep M`; the root lives 700 ms, then exits.
 //!   D's only fact is its original parent's uniqueid (the root, a member).
 //! - `counter M R`: phase-1 S4 (cell 22). The root and one escapee (its own session) count
 //!   every INT and HUP they get as lines `INT <pid>` / `HUP <pid>` in `<R>.sig` and keep
 //!   running. The root records the escapee, then itself: two lines in R mean "ready".
-//! - `shell REPORT [bg] [null-stdin] [tostop] PROG ARGS...`: the pty harness's job-control shell (PHASE1.md
-//!   §2). Run as a session leader with the pty as its controlling terminal. It starts PROG in a
+//! - `shell REPORT [bg] [null-stdin] [tostop] PROG ARGS...`: the pty harness's job-control shell.
+//!   Run as a session leader with the pty as its controlling terminal. It starts PROG in a
 //!   new process group, makes that group the foreground (unless `bg`), and waits with
 //!   WUNTRACED. It appends `started <pgid> <identity>`, `stopped <sig>`, `exited <code>` or
 //!   `signaled <sig>` to REPORT. After a stop it waits for `REPORT.fg` to exist, then gives
@@ -88,11 +88,11 @@
 //! - `spawnp PROG ARGS...`: run PROG with posix_spawnp in this environment (PATH may be unset)
 //!   and exit with its code, or 127 (ENOENT) / 126 when the spawn fails: phase 1's search, for a
 //!   cell that compares the root shim's search with it.
-//! - `swarm N R [STEP_US]`: PHASE2.md §0.1 (the stress cell). The root forks N children, each a fixture
+//! - `swarm N R [STEP_US]`: the stress cell. The root forks N children, each a fixture
 //!   process (its environment readable on macOS), records each, and exits. Even children exit
 //!   on TERM after a short delay (i*100 µs), so some members are exiting while the kill runs;
 //!   odd children ignore TERM and die only of SIGKILL. SIGALRM ends each after 60 s at most.
-//! - `alloc MBPS MAX_MB PROGRESS`: PHASE2.md P3 (cell 13). Allocates MBPS MB per second in 20 ms
+//! - `alloc MBPS MAX_MB PROGRESS`: cell 13. Allocates MBPS MB per second in 20 ms
 //!   steps, writing a varied byte into every page (so resident memory really grows and no
 //!   compressor flattens it), and writes the MB reached so far to PROGRESS; at MAX_MB it stops
 //!   growing and waits (60 s at most).
@@ -113,7 +113,7 @@
 //!   under W); on GO2, E runs `sheepr kill <W>` (by name, the test PATH), waits for it, writes
 //!   its code to RC (its stderr to RC.err) and waits; without GO2 it exits and runs nothing. So the kill's own parent, E, is in W's journaled subtree although
 //!   W is no ancestor of it. R's lines: W, E, C.
-//! - `doublefork M R`: PHASE2.md P2 (`killed[].escaped`). The root forks C; C forks G (no new
+//! - `doublefork M R`: for `killed[].escaped`. The root forks C; C forks G (no new
 //!   session) and exits; G records itself and runs `/bin/sleep M`; the root waits for the record
 //!   and exits. G escaped by reparenting only.
 //! - `sigcount R`: S8 (another-user leg). Records itself, then counts every catchable signal as a
@@ -534,7 +534,7 @@ static mut TERM_REC: [u8; 512] = [0; 512];
 /// fork-on-term: on TERM, fork G (a new session, TERM ignored, recorded, then waiting, 60 s at
 /// most), then exit: G's parent is gone before anything could see G as its child. G keeps this
 /// image (argv with the marker): on macOS an exec after the reparenting would reset its `puniq`
-/// to 1 (PLAN.md §2). It allocates in the handler (`record`, in the forked child only): safe
+/// to 1. It allocates in the handler (`record`, in the forked child only): safe
 /// because the main loop sits in `pause()`.
 extern "C" fn fork_on_term(_: libc::c_int) {
     unsafe {
@@ -1015,7 +1015,7 @@ fn main() {
         std::process::exit(0);
     }
     // `late-exec DIR NAME [daemon|leader]`: an orphan that execs only after it was reparented, so
-    // its `puniq` resets to 1 (as a launchd job's is, PLAN §3.0): `sigcount DIR/NAME`. `daemon`:
+    // its `puniq` resets to 1 (as a launchd job's is): `sigcount DIR/NAME`. `daemon`:
     // its parent calls setsid first (the daemon's double fork of issue #30: the orphan is in
     // its dead parent's group); `leader`: the orphan itself calls setsid before its exec, so it
     // leads its own group as a launchd job does.
@@ -1122,7 +1122,7 @@ fn main() {
         while unsafe { libc::waitpid(-1, std::ptr::null_mut(), 0) } >= 0 {}
         std::process::exit(0);
     }
-    // P8. `t R PROG ARGS...` (macOS): the test-made terminal T (PHASE2 §0): re-exec itself with
+    // P8. `t R PROG ARGS...` (macOS): the test-made terminal T: re-exec itself with
     // the responsibility disclaim (as `t-run`), so it is responsible for itself; record itself in
     // R; run PROG ARGS as its child (a "tab"), wait for it and exit with its code. Exit 4 if the
     // disclaim did not take effect.

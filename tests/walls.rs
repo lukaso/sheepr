@@ -1,4 +1,4 @@
-//! Phase-2 test walls (PHASE2.md §0): the cargo runner, the signal door's latch and tag check,
+//! Phase-2 test walls: the cargo runner, the signal door's latch and tag check,
 //! the state resolver's debug rule, and the release refusal.
 
 mod common;
@@ -58,7 +58,7 @@ fn run_runner(bin: &Path) -> Option<i32> {
     }
 }
 
-/// PHASE2.md §0.4: the runner passes the test binary's exit code on, and fails a run that wrote
+/// The runner passes the test binary's exit code on, and fails a run that wrote
 /// to its canary state directory or its withheld sink (the controls: a quiet binary exits 0,
 /// and an exit code the binary chose comes through unchanged).
 #[test]
@@ -75,7 +75,7 @@ fn the_runner_checks_the_canary_and_the_sink() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.4: the runner removes an inherited SHEEPR_* (here a tag a shell exported by
+/// The runner removes an inherited SHEEPR_* (here a tag a shell exported by
 /// hand, and a real-looking state directory), adopts only SHEEPR_LEG_TAG, and puts the debug
 /// sheepr first on PATH.
 #[test]
@@ -115,7 +115,7 @@ fn the_runner_sets_the_test_environment() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.4 (issue #20): the runner gives each test binary its own temp folder (TMPDIR, a
+/// Issue #20: the runner gives each test binary its own temp folder (TMPDIR, a
 /// new folder under the runner's own), and removes it after the binary, a failed one too, with
 /// what it left: a registration folder of a sheepr it killed, a cell's scratch, a folder it made
 /// read-only. The control: with SR_TEST_KEEP_TMP=1 the folder stays, and the runner names it. The
@@ -162,7 +162,7 @@ fn the_runner_gives_each_test_binary_its_own_temp_folder_and_removes_it() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.4: a TERM to the runner reaches the test binary (it dies of TERM and the runner
+/// A TERM to the runner reaches the test binary (it dies of TERM and the runner
 /// reports it), so ctrl-C and test-all's cleanup still end a run.
 #[test]
 fn the_runner_forwards_term() {
@@ -192,7 +192,7 @@ fn the_runner_forwards_term() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-// ---- the signal door: the latch and the tag check (PHASE2.md §0.1, §0.3) ----
+// ---- the signal door: the latch and the tag check ----
 
 /// The `(pid, identity)` lines a fixture recorded, once `n` are there (10 s at most).
 fn records(r: &Path, n: usize) -> Vec<(i32, u64)> {
@@ -297,7 +297,7 @@ fn without_the_latch_both_members_die() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.1: with the latch on, the door signals only a target whose environment carries
+/// With the latch on, the door signals only a target whose environment carries
 /// sheepr's own tag. The untagged member gets no signal at all (its own counter stays 0, it is
 /// alive and not stopped); every withheld line names it; the tagged member dies.
 #[test]
@@ -318,7 +318,7 @@ fn the_latch_withholds_every_signal_to_an_untagged_target() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.3: the panic path goes through the same door. The kill loop panics right after
+/// The panic path goes through the same door. The kill loop panics right after
 /// its first freeze; the untagged member, never stopped, gets no SIGKILL from the panic path.
 #[test]
 fn the_panic_path_goes_through_the_door() {
@@ -336,7 +336,7 @@ fn the_panic_path_goes_through_the_door() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.1: a door with no tag of its own withholds every target once the latch is on,
+/// A door with no tag of its own withholds every target once the latch is on,
 /// a tagged one and an untagged one alike (two absent tags never match).
 #[test]
 fn a_door_without_its_own_tag_withholds_everything() {
@@ -353,7 +353,7 @@ fn a_door_without_its_own_tag_withholds_everything() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.1: the stress cell. 50 tagged fixture members killed with the latch on, 20
+/// The stress cell. 50 tagged fixture members killed with the latch on, 20
 /// times: every member dies and not one line is withheld or unreadable (an exiting process is
 /// `gone`, and a verdict is taken once per identity, so the CONT after a KILL does not re-read a
 /// dying process). Half the runs kill members that exit on TERM or die of the kill; the other
@@ -391,7 +391,7 @@ fn the_latch_never_withholds_from_a_tagged_member_that_is_dying() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.1: the verdict is taken once per (pid, identity). A debug seam makes every read
+/// The verdict is taken once per (pid, identity). A debug seam makes every read
 /// after a target's first signal return an empty environment; with the verdict reused, the later
 /// signals (the KILL and CONT after the STOP) still reach the tagged member.
 #[test]
@@ -408,7 +408,7 @@ fn the_verdict_is_taken_once_per_identity() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// PHASE2.md §0.4: a fixture script that calls `sheepr` by name gets this debug build (the
+/// A fixture script that calls `sheepr` by name gets this debug build (the
 /// test PATH), never an installed release: the nested run writes the debug start note.
 #[test]
 fn a_nested_sheepr_found_by_name_is_this_debug_build() {
@@ -425,7 +425,7 @@ fn a_nested_sheepr_found_by_name_is_this_debug_build() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The rollback CONT (PLAN.md §3.3 step 4) undoes this supervisor's own STOP, so the wall does
+/// The rollback CONT undoes this supervisor's own STOP, so the wall does
 /// not hold it back: a debug seam makes a STOP land on a process that is not a member (as a pid
 /// reused between the identity check and `kill` would; that STOP passed the wall for the member),
 /// here an untagged one, with the latch on. It is continued: at the end it is not stopped.

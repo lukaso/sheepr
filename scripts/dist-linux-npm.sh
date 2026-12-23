@@ -1,5 +1,5 @@
 #!/bin/sh
-# The dist-linux leg's npm cells (PHASE3.md §3: cell 18 and D9 on Linux), run inside a pinned image
+# The dist-linux leg's npm cells (cell 18 and D9 on Linux), run inside a pinned image
 # as root. /pk holds two static registries made by scripts/lib/static-registry.py from what
 # scripts/lib/npm-pack.sh packed around this tree's Linux builds (reg: the main package and the
 # Linux ones; reg-noplat: the main one only), bin-<platform>: the binary in that platform's
@@ -98,7 +98,7 @@ a0() { asu "tr '\\000' '\\n' < /proc/$1/cmdline" 2>/dev/null | head -1; }
 i=0; while [ -n "$esc" ] && [ $i -lt 50 ]; do case $(a0 "$esc") in *sleep) [ "$(sid "$esc")" = "$esc" ] && break ;; esac; sleep 0.1; i=$((i + 1)); done
 # what a pid runs: its exe link, read as the process's own user (root in a container has no
 # CAP_SYS_PTRACE for another user's). Under Rosetta (amd64 containers on Apple silicon) the link
-# names the translator and /proc/<pid>/cmdline stays clean (PHASE1.md, measured), so the program is
+# names the translator and /proc/<pid>/cmdline stays clean (measured), so the program is
 # argv[0], resolved, as src/linux.rs exe_name reads it; qemu-user is treated the same way there,
 # not measured.
 runs() { # pid -> path

@@ -1,8 +1,8 @@
-//! Phase 1, step S7 (PHASE1.md): the escape cells of PLAN.md §6 not built by earlier steps
+//! Phase 1, step S7: the escape cells not built by earlier steps
 //! (1, 2, 4-12, 16) and the no-setup safety cells of `sheepr kill`.
 //!
 //! Each escape cell has two halves: under sheepr the route leaves 0 survivors; the control
-//! runs the same shape with the naive method PLAN.md names (kill of the root only, a group kill,
+//! runs the same shape with the naive method (kill of the root only, a group kill,
 //! TERM only, an env-tag sweep, waiting for the root only) and must leak. The checker reads the
 //! identities the processes recorded, plus the iteration's marker in argv; it acts after the
 //! root has exited and been reaped. Cleanup only by recorded identity or marker.

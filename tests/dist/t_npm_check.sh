@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md §5 step 5: `release.sh npm-check vTAG` before any `npm publish`: the manifest is this
+# `release.sh npm-check vTAG` before any `npm publish`: the manifest is this
 # tag's signed, non-control build; the release archive and the four .tgz files are there and each
 # matches its manifest hash; the darwin package's bundle passes the real-tool checks, and the
 # release archive's bundle meets the requirement and is byte-identical to it; the main package

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S3 and D6: install.sh, as rendered for a release (scripts/lib/render-install.sh embeds
+# install.sh, as rendered for a release (scripts/lib/render-install.sh embeds
 # the version and the exec door), on macOS with a temp HOME and a local server on 127.0.0.1.
 #   - SHEEPR_INSTALL_BASE: https, or http on exactly 127.0.0.1, ::1 or localhost; anything with
 #     @, #, ? or \ before the host ends, another scheme, or another host is refused (exit 3) before

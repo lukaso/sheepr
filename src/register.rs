@@ -1,4 +1,4 @@
-//! Registration of nested runs (macOS; PLAN.md §3.2, PHASE2.md decision 13 and D5).
+//! Registration of nested runs (macOS).
 //!
 //! The inner side (`register_all`) runs in the process that becomes an inner supervisor, before
 //! its disclaim: it registers with every supervisor of the `SHEEPR_OUTER` chain, in series,

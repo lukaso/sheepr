@@ -1,4 +1,4 @@
-//! Phase-2 P4b: the auto-sweep before every `sheepr run` (PLAN.md §3.5; PHASE2.md §3.5-§3.7):
+//! Phase-2 P4b: the auto-sweep before every `sheepr run`:
 //! the same owner's dead jobs, no grace, a 500 ms deadline per pass (what it stopped is continued
 //! when a pass misses it), a live inner supervisor and its set left for an explicit `sweep`,
 //! `--no-sweep`, `--owner`.

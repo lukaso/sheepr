@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pack the four npm packages of a release (PHASE3.md S5, D9). Used by release.sh build and by the
+# Pack the four npm packages of a release. Used by release.sh build and by the
 # npm install cell, so the cell installs what the build makes.
 #   npm-pack.sh VERSION ARCHIVE LINUX-AARCH64 LINUX-X86_64 LAUNCHER DEST
 # ARCHIVE is the macOS release archive (its Sheepr.app goes into the darwin package); LAUNCHER the

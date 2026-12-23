@@ -1,7 +1,7 @@
-//! sheepr, phase-0 spike (PLAN.md §7).
+//! sheepr, phase-0 spike.
 //!
 //! `sheepr run [--mode M] -- cmd...` runs cmd, waits for it, then kills every member of its
-//! tree (PLAN.md §3.3: freeze, close, kill, repeat until the tree is empty, or the deadline).
+//! tree (freeze, close, kill, repeat until the tree is empty, or the deadline).
 //!
 //! Modes (the non-default ones exist so tests can prove the default is what catches escapees;
 //! `--mode` is not in the help, so it is outside the stable flags):
@@ -13,7 +13,7 @@
 //!
 //! `#![no_main]`: Rust's runtime sets SIGPIPE to ignored before a normal `main` runs, and the
 //! job would inherit that. With our own C `main` the runtime does not touch any signal, so the
-//! root inherits the caller's dispositions and mask (PLAN.md §3.1, cell 23), with one stated
+//! root inherits the caller's dispositions and mask, with one stated
 //! exception: SIGCHLD is set to default, because a supervisor whose children are reaped
 //! automatically cannot wait for them (phase-0 fix review, P1-B).
 #![cfg_attr(not(test), no_main)]
@@ -56,7 +56,7 @@ macro_rules! say {
 pub(crate) use say;
 
 /// `say!` a failure and record it as the command's error (the first one wins): a `--json`
-/// error names it (PLAN.md §10.5). Every line said before a non-zero exit that states why is
+/// error names it. Every line said before a non-zero exit that states why is
 /// a `fail!`; context said after it stays a `say!`.
 macro_rules! fail {
     ($($t:tt)*) => {{
@@ -90,7 +90,7 @@ fn error_message() -> String {
     said().lock().map(|l| l.1.clone().unwrap_or_else(|| l.0.clone())).unwrap_or_default()
 }
 
-/// The help screen (PLAN.md §10.5): examples first.
+/// The help screen: examples first.
 const HELP: &str = "sheepr: run a command and make sure every process it starts is gone at the end,
 including processes that escaped with setsid, double-forks or reparenting.
 
@@ -162,7 +162,7 @@ fn shell_quote(s: &str) -> String {
     }
 }
 
-/// `--json` errors (PLAN.md §10.5): a command whose parser took `--json` and that ends with a
+/// `--json` errors: a command whose parser took `--json` and that ends with a
 /// non-zero code writes one line `{"v":1,"error":{"code","message","fix"}}` to stdout.
 fn json_error(sub: &str, args: &[OsString], code: i32) -> i32 {
     if code == 0 || !json_flag(sub, args) {
@@ -185,27 +185,27 @@ pub struct Args {
     pub argv: Vec<OsString>,
     pub mode: Option<String>,
     pub cmd: Vec<OsString>,
-    /// §3.3 step 1: how long members get after TERM before SIGKILL (default 2 s)
+    /// How long members get after TERM before SIGKILL (default 2 s)
     pub grace: Duration,
     /// skip the kill when the root exits normally (a TERM still ends the job)
     pub leave_strays: bool,
-    /// no D9 hint (PLAN.md §3.1)
+    /// no D9 hint
     pub quiet: bool,
     /// forward an INT to the root as well (callers that signal only the sheepr pid)
     pub forward_int_to_root: bool,
-    /// the owner tag in the journal header (PLAN.md §3.5; default `default`)
+    /// the owner tag in the journal header (default `default`)
     pub owner: String,
     /// `--status-fd N`: the status line goes to this fd at the end
     pub status_fd: Option<i32>,
     /// `--require-journal` (plan §3, #16): the command runs only once its journal line is
     /// written, and a journal that goes dead ends the job (trigger "journal", exit 125)
     pub require_journal: bool,
-    /// skip the auto-sweep before the command (PLAN.md §3.5)
+    /// skip the auto-sweep before the command
     pub no_sweep: bool,
     /// macOS: no disclaim; the job keeps the terminal's privacy permissions and tracking falls
-    /// back to parent ids (PLAN.md §4.4, DevEx D11). Linux: accepted, no effect.
+    /// back to parent ids. Linux: accepted, no effect.
     pub inherit: bool,
-    /// the caps (PLAN.md §3.4) and the kill deadline (§3.3)
+    /// the caps and the kill deadline
     pub timeout: Option<Duration>,
     pub max_mem: Option<u64>,
     pub max_procs: Option<usize>,
@@ -586,7 +586,7 @@ pub fn code_of(status: c_int) -> i32 {
     }
 }
 
-/// Send `sig` only if `pid` is still the process with identity `id` (PLAN.md §3.3; the
+/// Send `sig` only if `pid` is still the process with identity `id` (the
 /// remaining window is the time between this check and the kill call).
 pub fn signal(pid: i32, id: u64, sig: c_int) -> Sent {
     // never a process group or the broadcast: 0 is our own group, -1 every process we may
@@ -610,7 +610,7 @@ pub fn signal(pid: i32, id: u64, sig: c_int) -> Sent {
     send_checked(pid, id, sig)
 }
 
-/// How a signal was delivered (PLAN.md §3.3 step 2).
+/// How a signal was delivered.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Sent {
     /// not sent: the process is gone or is no longer the member
@@ -653,7 +653,7 @@ pub(crate) fn trace_to(path: &std::path::Path, line: &str) {
 /// An unpinned STOP to member (`p`, `id`) was delivered: read who is at `p` now. If it is still
 /// the member, the STOP reached it and there is nothing to roll back, ever. If it is another
 /// process, the STOP landed on that process (a pid reused between the check and the kill):
-/// record its identity for the rollback (PLAN.md §3.3 step 2). Debug seam
+/// record its identity for the rollback. Debug seam
 /// SHEEPR_TEST_FREEZE_PID_REUSED records the wrong-freeze seam's STOP as landing on another
 /// process than the one now at the pid.
 fn landed(frozen: &mut Vec<(i32, u64)>, p: i32, id: u64) {
@@ -667,8 +667,8 @@ fn landed(frozen: &mut Vec<(i32, u64)>, p: i32, id: u64) {
     }
 }
 
-/// The rollback's CONT to the process a STOP of ours landed on by mistake (PLAN.md §3.3 step
-/// 4), guarded by that process's own identity, the same way as any signal (on Linux through a
+/// The rollback's CONT to the process a STOP of ours landed on by mistake,
+/// guarded by that process's own identity, the same way as any signal (on Linux through a
 /// pidfd, so a pid that changes hands again cannot get it).
 fn rollback(pid: i32, landed_on: u64) {
     if seam("SHEEPR_TEST_NOKILL") {
@@ -676,15 +676,15 @@ fn rollback(pid: i32, landed_on: u64) {
     }
     if same(pid, landed_on) {
         trace(format!("rollback {pid}"));
-        // it undoes this supervisor's own STOP: identity-checked, never held back by the wall
-        // (PHASE2.md D4); reported after it, if the process lacks the tag (the check may take a
+        // it undoes this supervisor's own STOP: identity-checked, never held back by the wall;
+        // reported after it, if the process lacks the tag (the check may take a
         // moment, and the process must not wait stopped for it)
         let _ = send_checked_as(pid, landed_on, libc::SIGCONT, false);
         wall::rollback_tripwire(pid, landed_on);
     }
 }
 
-/// Send `sig` to `pid` only if it is the process with identity `id` (PLAN.md §3.3 step 2).
+/// Send `sig` to `pid` only if it is the process with identity `id`.
 /// Linux: through a pidfd opened before the check, so a pid reused after the check can never
 /// get the signal. If the pidfd cannot be opened or used for any reason but a gone process
 /// (ENOSYS on an old kernel, EPERM under a seccomp filter, EMFILE; debug seams
@@ -768,7 +768,7 @@ fn wrong_freeze_race(pid: i32, sig: c_int) -> bool {
     sig == libc::SIGSTOP && seam_ms("SHEEPR_TEST_WRONG_FREEZE") == Some(pid as u64)
 }
 
-/// The wrong-freeze seam also skips the test wall (PHASE2.md D4), but only for the kill loop's
+/// The wrong-freeze seam also skips the test wall, but only for the kill loop's
 /// injected entry (identity 0): another STOP to that pid (job control, a real member's pid) is
 /// tag-checked as any signal. The race cell's own STOPs carry a real identity and so keep the
 /// identity-check bypass above without the wall bypass.
@@ -776,7 +776,7 @@ fn wall_bypass(race: bool, id: u64) -> bool {
     race && id == 0
 }
 
-/// Send `sig` to `pid` only if it is the process with identity `id` (PLAN.md §3.3 step 2).
+/// Send `sig` to `pid` only if it is the process with identity `id`.
 /// macOS: the uniqueid is re-read just before `kill` (the window between them is the stated
 /// residual; the freeze's rollback covers a STOP that lands on a reused pid).
 #[cfg(target_os = "macos")]
@@ -845,7 +845,7 @@ fn seam(name: &str) -> bool {
 /// seams exist only in debug builds.
 pub struct KillOpts {
     pub deadline: Duration,
-    /// §3.3 step 1: TERM (then CONT) every member, and give them this long to exit
+    /// TERM (then CONT) every member, and give them this long to exit
     pub grace: Duration,
     /// hide every member from all scans after the first one that reported it (cell 24-lite)
     pub forget: bool,
@@ -895,7 +895,7 @@ impl KillOpts {
     }
 }
 
-/// Membership while the job runs (PLAN.md §3.2): the sticky map of live members, every
+/// Membership while the job runs: the sticky map of live members, every
 /// identity ever seen as a member (macOS: the `puniq` fact looks parents up here, and it must
 /// still hold after a parent has exited), and R, the responsible identities (macOS: the
 /// supervisor plus members that became responsible for themselves).
@@ -905,7 +905,7 @@ pub struct Tracker {
     pub ever: std::collections::HashSet<u64>,
     pub r: std::collections::HashSet<u64>,
     /// macOS: the supervisor's ancestors (their uniqueids): never members, whatever a fact says
-    /// (PLAN §3.2; they can share the supervisor's responsible process in inherit mode)
+    /// (they can share the supervisor's responsible process in inherit mode)
     pub never: std::collections::HashSet<u64>,
 }
 
@@ -935,7 +935,7 @@ pub enum KillError {
     Internal,
 }
 
-/// Exit code for a kill that did not end clean (PLAN.md §3.3 step 6: 125).
+/// Exit code for a kill that did not end clean (125).
 pub fn kill_failed(e: KillError) -> i32 {
     match e {
         KillError::Deadline(alive) => {
@@ -963,7 +963,7 @@ fn member_info(pid: i32) -> (Option<i32>, Option<i32>, String) {
     ((sid > 0).then_some(sid), ppid, journal::text(argv.join(" ").as_bytes()))
 }
 
-/// How a killed member escaped (PLAN.md §3.1 `killed[].escaped`): `setsid` if it is in another
+/// How a killed member escaped (`killed[].escaped`): `setsid` if it is in another
 /// session than the supervisor's; else `reparented` if its parent at its first signal was not a
 /// process of the job (the supervisor as subreaper, or pid 1); the root never escaped.
 fn escaped_how(pid: i32, sid: Option<i32>, ppid: Option<i32>) -> Option<&'static str> {
@@ -981,14 +981,14 @@ fn escaped_how(pid: i32, sid: Option<i32>, ppid: Option<i32>) -> Option<&'static
     }
 }
 
-/// PLAN.md §3.3: the TERM grace (step 1), then the freeze-and-kill passes (steps 2-6).
+/// The kill: the TERM grace (step 1), then the freeze-and-kill passes (steps 2-6).
 ///
 /// - `members` returns the live members right now as (pid, identity).
 /// - `reap` runs every pass (Linux reaps adopted orphans).
 /// - `tree_empty` is an authoritative emptiness check where the platform has one: Linux with
 ///   the subreaper set answers Some(no children left) (a scan of /proc is not atomic and can
 ///   miss a tree that moves faster than the scan: review round 2, P1-A). Otherwise None, and
-///   the scan-based rule applies (a stated residual, PLAN.md §7.1).
+///   the scan-based rule applies (a stated residual).
 /// - `send` delivers a signal (production: `signal`, which re-checks identity first).
 ///
 /// Membership is sticky: once seen, a process stays in `known` until it is confirmed dead.
@@ -1089,7 +1089,7 @@ fn kill_loop(
         }
         known.retain(|&p, &mut id| same(p, id));
     };
-    // §3.3 step 1, the grace: TERM then CONT every member (a stopped member acts on TERM only
+    // step 1, the grace: TERM then CONT every member (a stopped member acts on TERM only
     // once it runs), newly found ones too, until all are gone or the grace is over
     if !opts.grace.is_zero() {
         let grace_end = Instant::now() + opts.grace;
@@ -1166,7 +1166,7 @@ fn kill_loop(
         empty = 0;
         // freeze what we know, then close over members created meanwhile, then kill all. After a
         // STOP delivered unpinned (a pid reused after its check would have got it), `landed`
-        // records the process it landed on if that is not the member (§3.3 step 2), for the
+        // records the process it landed on if that is not the member, for the
         // rollback; a pinned STOP reached the member and has nothing to roll back.
         let mut before: Vec<(i32, u64)> = known.borrow().iter().map(|(&p, &id)| (p, id)).collect();
         if let Some(d) = wrong_freeze.take() {
@@ -1193,7 +1193,7 @@ fn kill_loop(
                 }
             }
         }
-        // §3.3 step 4, verify: the process our STOP landed on, when it was not the member, gets
+        // step 4, verify: the process our STOP landed on, when it was not the member, gets
         // SIGCONT if it is still that very process (a later process at the pid is left as it
         // is). Whether it was stopped before our STOP cannot be known (its pid changed hands
         // after our check), so it is always resumed: leaving it stopped for good is the worse
@@ -1212,7 +1212,7 @@ fn kill_loop(
     }
 }
 
-/// Signal set-up of a run (PLAN.md §3.1). sheepr never catches TERM or SIGCHLD: it BLOCKS
+/// Signal set-up of a run. sheepr never catches TERM or SIGCHLD: it BLOCKS
 /// them and waits for them synchronously (Linux: sigtimedwait; macOS: kqueue plus a sigpending
 /// check). A blocked signal stays pending until the wait takes it, across the macOS self
 /// re-exec and across any gap between a check and a blocking call, so no TERM can be lost
@@ -1240,7 +1240,7 @@ pub const STOPS: [c_int; 3] = [libc::SIGTSTP, libc::SIGTTIN, libc::SIGTTOU];
 /// still end it (a fault while its signal is blocked is undefined on some systems). ABRT (which
 /// `abort()` delivers even when blocked): it stays the way a watchdog ends a hung sheepr
 /// (systemd's WatchdogSignal is SIGABRT). Sent with `kill`, these (with KILL) are the signals
-/// that still end sheepr without its kill: PHASE1.md §4 names that residual.
+/// that still end sheepr without its kill (a stated residual).
 pub const FAULTS: [c_int; 7] = [libc::SIGSEGV, libc::SIGBUS, libc::SIGILL, libc::SIGFPE, libc::SIGTRAP, libc::SIGSYS, libc::SIGABRT];
 
 /// Add to `set` every signal except the faults (and KILL and STOP, which cannot be blocked):
@@ -1314,7 +1314,7 @@ fn setup_signals() -> Signals {
     }
 }
 
-/// Consume `sig` if it is pending (PHASE1.md §1.1): discard it with the SIG_IGN/SIG_DFL
+/// Consume `sig` if it is pending: discard it with the SIG_IGN/SIG_DFL
 /// toggle (POSIX discards a pending signal whose action becomes SIG_IGN, even while it is
 /// blocked) and return true. Never `sigwait`: on macOS a signal that `sigpending` showed can
 /// vanish before a `sigwait` (a CONT removes a pending TSTP, and back), and `sigwait` then
@@ -1362,7 +1362,7 @@ pub fn die_like(status: libc::c_int) -> i32 {
             libc::sigemptyset(&mut one);
             libc::sigaddset(&mut one, sig);
             libc::sigprocmask(libc::SIG_UNBLOCK, &one, std::ptr::null_mut());
-            libc::raise(sig); // raw signal site: this process (PHASE2.md §0.3)
+            libc::raise(sig); // raw signal site: this process
         }
     }
     code_of(status)
@@ -1393,7 +1393,7 @@ pub enum Reaped {
     Lost(i32),
 }
 
-/// INT and HUP while the job runs (PLAN.md §3.1, PHASE1.md §1.3 and S4). They never end the
+/// INT and HUP while the job runs. They never end the
 /// job. Each one is forwarded only to members outside sheepr's own process group: a signal
 /// from the terminal, or one sent to the group, already reached every member inside it, so
 /// this gives exactly one delivery in every case. Two exceptions: HUP goes to every member when
@@ -1438,7 +1438,7 @@ impl Interrupts {
     }
 
     /// One INT or HUP consumed while the job runs: rescan, forward, and repeat the scan until
-    /// it finds no new target (fresh membership at the event, PHASE1.md §1.3; never the last
+    /// it finds no new target (fresh membership at the event; never the last
     /// timed scan alone). `members` rescans and returns the live members.
     pub fn forward(&mut self, sig: c_int, root: i32, members: &mut dyn FnMut() -> Vec<(i32, u64)>) {
         self.note(sig);
@@ -1549,7 +1549,7 @@ fn in_foreground() -> bool {
     }
 }
 
-/// Job control (PHASE1.md §1.4): a ctrl-Z (TSTP), or a background job touching the terminal
+/// Job control: a ctrl-Z (TSTP), or a background job touching the terminal
 /// (TTIN, TTOU), stops the whole job, escapees included, and stops sheepr itself so the shell
 /// sees the job stopped. The members sheepr stopped are continued when it is continued. A
 /// member that was already stopped when sheepr looked is not recorded: one stopped by the
@@ -1590,7 +1590,7 @@ impl JobControl {
         if let Some(r) = self.relay.filter(|&r| r > 1) {
             if unsafe { libc::getppid() } == r && stopped(r) {
                 trace("relay-continued".into());
-                unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked) (PHASE2.md §0.3)
+                unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked)
             }
         }
     }
@@ -1598,7 +1598,7 @@ impl JobControl {
     pub fn continue_relay(&self) {
         if let Some(r) = self.relay.filter(|&r| r > 1) {
             if unsafe { libc::getppid() } == r {
-                unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked) (PHASE2.md §0.3)
+                unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked)
             }
         }
     }
@@ -1709,7 +1709,7 @@ pub fn release_relay(relay: Option<i32>, stopped: fn(i32) -> bool) {
     if let Some(r) = relay.filter(|&r| r > 1) {
         if unsafe { libc::getppid() } == r && stopped(r) {
             trace("relay-released".into());
-            unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked) (PHASE2.md §0.3)
+            unsafe { libc::kill(r, libc::SIGCONT) }; // raw signal site: this supervisor's parent, the relay (getppid checked)
         }
     }
 }
@@ -1750,7 +1750,7 @@ pub fn self_stop(sig: c_int) {
         let mut one: libc::sigset_t = std::mem::zeroed();
         libc::sigemptyset(&mut one);
         libc::sigaddset(&mut one, sig);
-        libc::raise(sig); // raw signal site: this process (PHASE2.md §0.3)
+        libc::raise(sig); // raw signal site: this process
         // sheepr is stopped from the unblock until a CONT: that span does not run the job, so it
         // does not count against --timeout; a stop the kernel discards (an orphaned group) takes
         // no time here, so then all time counts
@@ -1761,7 +1761,7 @@ pub fn self_stop(sig: c_int) {
     }
 }
 
-/// How the supervisor ends once the job is over (PHASE1.md §1.3): a TERM means death by TERM;
+/// How the supervisor ends once the job is over: a TERM means death by TERM;
 /// a kill that did not end clean means 125; a root that died of INT or HUP, when sheepr also
 /// got that signal, means death by that signal (so a shell loop stops on ctrl-C); otherwise the
 /// root's exit code. `status` is the root's end as the event loop's wait saw it, None when a
@@ -1844,12 +1844,12 @@ pub fn die_by_term(fallback: i32) -> i32 {
         libc::sigemptyset(&mut one);
         libc::sigaddset(&mut one, libc::SIGTERM);
         libc::sigprocmask(libc::SIG_UNBLOCK, &one, std::ptr::null_mut());
-        libc::raise(libc::SIGTERM); // raw signal site: this process (PHASE2.md §0.3)
+        libc::raise(libc::SIGTERM); // raw signal site: this process
     }
     fallback
 }
 
-/// Report a missed deadline (PLAN.md §3.3 step 6) and return exit code 125. The debug signal log
+/// Report a missed deadline and return exit code 125. The debug signal log
 /// gets `deadline <pid>...` (the cells read that, never the message).
 pub fn deadline_missed(alive: &[i32]) -> i32 {
     trace(std::iter::once("deadline".to_string()).chain(alive.iter().map(|p| p.to_string())).collect::<Vec<_>>().join(" "));
@@ -1930,7 +1930,7 @@ fn run(argv: Vec<OsString>) -> i32 {
     }
     status::start();
     // read --status-fd before the rest, so a usage error elsewhere still gets its status line
-    // (a usage error in --status-fd itself writes nothing: PHASE2.md decision 8)
+    // (a usage error in --status-fd itself writes nothing)
     if let Some(fd) = prescan_status_fd(&argv) {
         status::set_fd(fd);
     }
@@ -1966,7 +1966,7 @@ pub extern "C" fn main(argc: c_int, argv: *const *const std::os::raw::c_char) ->
     if argv.get(1).map(|a| a.as_bytes()) == Some(b"__root") {
         return linux::root_shim(&argv);
     }
-    // PHASE2.md §0.5: a release build has none of the test walls, so it refuses to run in a test
+    // A release build has none of the test walls, so it refuses to run in a test
     // environment rather than act on this machine's real state and processes
     if !cfg!(debug_assertions) && (std::env::var_os("SHEEPR_TEST_TAG").is_some() || std::env::var_os("SHEEPR_TEST_STATE").is_some()) {
         say!("sheepr: a release build does not run in a test environment (SHEEPR_TEST_TAG or SHEEPR_TEST_STATE is set)");
@@ -2002,7 +2002,7 @@ mod tests {
     }
 
     /// Durations take `ms`, `s`, `m`, `h` and `d` (a bare number is seconds), as the help screen
-    /// and PLAN's examples use them (`--timeout 5m`, `--older-than 10m`); anything else, a
+    /// and its examples use them (`--timeout 5m`, `--older-than 10m`); anything else, a
     /// negative value and one past the cap are refused.
     #[test]
     fn durations_take_every_unit_the_help_uses() {
@@ -2114,7 +2114,7 @@ mod tests {
         assert_eq!(s.lines().count(), 10_000);
     }
 
-    /// PLAN.md §3.3 steps 2 and 4, the real race (Linux, needs --privileged for ns_last_pid; run
+    /// The kill's steps 2 and 4, the real race (Linux, needs --privileged for ns_last_pid; run
     /// with SR_REUSE_TEST=1, as the Linux matrix does): the member's pid is reused by a stranger
     /// between the identity check and the kill (the WRONG_FREEZE seam makes the check pass, as
     /// that race does), so the STOP lands on the stranger. The identity is read AFTER the STOP,

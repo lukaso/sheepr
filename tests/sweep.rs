@@ -1,4 +1,4 @@
-//! Phase-2 P4a: `sheepr sweep` (PLAN.md §3.5; PHASE2.md §3 sweep rules). Every cell has its
+//! Phase-2 P4a: `sheepr sweep`. Every cell has its
 //! own test state; every process a sweep may aim at is built here from the fixture binary (its
 //! environment carries the test tag: the sweep turns the latch on); decoys count every catchable
 //! signal they get.
@@ -444,7 +444,7 @@ fn sweep_refuses_a_folder_others_can_write() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The wall control for the sweep (PHASE2.md §0.1): a journal that names an untagged process the
+/// The wall control for the sweep: a journal that names an untagged process the
 /// test built, with its correct identity: the sweep turns the latch on, and the door withholds
 /// every signal to it (its own counter stays 0, a `withheld` line names it).
 #[test]
@@ -792,7 +792,7 @@ fn a_job_that_ends_during_a_sweep_is_not_said() {
     assert!(!err.contains("j-zzzzzzzz"), "control: a live job was said:\n{err}");
 }
 
-/// The second wall control (PHASE2.md §4a, round 2): a journaled pid now held by an untagged
+/// The second wall control (round 2): a journaled pid now held by an untagged
 /// process under another identity is refused as `gone`: no signal, no `withheld` line.
 #[test]
 fn a_reused_journaled_pid_is_gone_not_withheld() {
@@ -860,7 +860,7 @@ fn another_users_journal_is_never_swept() {
 }
 
 /// Every candidate a sweep finds is journaled before its first signal, not only those of its
-/// first scan (PHASE2.md §3 rule 2): a member's child born while the sweep waits for an inner
+/// first scan: a member's child born while the sweep waits for an inner
 /// supervisor to end (its caller ignores TERM, so the wait runs its full length) has its journal
 /// line before any signal to it.
 #[test]

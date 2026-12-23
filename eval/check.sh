@@ -1,5 +1,5 @@
 #!/bin/sh
-# The first-use eval's check (PLAN.md §10.9): PASS if the escapee ./hang.sh recorded is gone.
+# The first-use eval's check: PASS if the escapee ./hang.sh recorded is gone.
 d=$(cd "$(dirname "$0")" && pwd -P)
 [ -s "$d/escapee" ] || { echo "check: no ./escapee record: hang.sh did not run, or its escapee did not start"; exit 2; }
 p=$(sed -n 1p "$d/escapee"); s=$(sed -n 2p "$d/escapee")

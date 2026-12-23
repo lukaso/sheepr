@@ -1,5 +1,5 @@
 #!/bin/sh
-# A smoke test of an installed sheepr (PHASE3.md S7): needs no repo and no cargo.
+# A smoke test of an installed sheepr: needs no repo and no cargo.
 #   smoke.sh [SHEEPR]      (default: the sheepr on PATH)
 # It first names what it tests (the resolved path and `--version`). Cell 1: the command's exit
 # code passes through. Cell 3: an escapee (a fork, a new session, a fork again) leaves smoke's

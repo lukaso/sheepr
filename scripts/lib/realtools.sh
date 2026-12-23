@@ -1,4 +1,4 @@
-# The read-only Apple tools, by absolute path (env too), each with its one subcommand (PHASE3.md §1.3).
+# The read-only Apple tools, by absolute path (env too), each with its one subcommand.
 # Sourced by release.sh (verify, publish, npm-check). A shim on PATH cannot answer for them, and
 # DEVELOPER_DIR is unset for xcrun (it follows DEVELOPER_DIR to any tool). The requirement comes
 # from release.conf, never from a caller. Each takes only a path.

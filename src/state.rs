@@ -1,4 +1,4 @@
-//! Where sheepr keeps its state (PHASE2.md §1 decision 1, §0.2).
+//! Where sheepr keeps its state.
 //!
 //! Release: `$SHEEPR_STATE`, else `$XDG_STATE_HOME/sheepr` (only an absolute value, as the
 //! XDG spec requires), else `$HOME/.local/state/sheepr`. Debug (the state wall): only
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 pub const SENTINEL: &str = ".sheepr-test";
 
 /// The state directory, from an injected environment (`var`) and file test (`exists`).
-#[allow(dead_code)] // wired in P1 (PHASE2.md §2)
+#[allow(dead_code)] // wired in P1
 pub fn resolve(debug: bool, var: impl Fn(&str) -> Option<OsString>, exists: impl Fn(&Path) -> bool) -> Option<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if debug {

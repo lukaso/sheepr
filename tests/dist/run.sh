@@ -1,5 +1,5 @@
 #!/bin/sh
-# The phase-3 shell cells (PHASE3.md §3, the `bundle` leg): runs every tests/dist/t_*.sh, each
+# The phase-3 shell cells (the `bundle` leg): runs every tests/dist/t_*.sh, each
 # with its own exit code, and exits 0 only if all passed. A cell that did not run is a failure,
 # and so is a cell that skipped on macOS. Each cell writes to a file (a $( ) capture would wait for
 # any process that kept the output open), printed whole when the cell ends. A TERM or INT to this

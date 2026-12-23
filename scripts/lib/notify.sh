@@ -1,5 +1,5 @@
 #!/bin/sh
-# A release notification (PHASE3.md D2 step 3; the ship plan): a macOS notification and the terminal
+# A release notification (the ship plan): a macOS notification and the terminal
 # bell, so an operator who left the desk comes back for a step only a human can do.
 #
 #   notify.sh KEY TAG [DIR]

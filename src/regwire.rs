@@ -1,4 +1,4 @@
-//! The registration wire (PLAN.md §3.2, PHASE2.md D5), shared by sheepr, the fixture and the
+//! The registration wire, shared by sheepr, the fixture and the
 //! tests: the `SHEEPR_OUTER` chain and the record an inner run sends.
 //!
 //! The chain is one entry per line: 32 hex digits (the outer job's nonce), one space, the socket

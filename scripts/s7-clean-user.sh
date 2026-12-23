@@ -1,5 +1,5 @@
 #!/bin/sh
-# The clean-user leg of S7 (PHASE3.md S7, "A clean Mac user"): needs no repo and no cargo once
+# The clean-user leg of S7 (a clean Mac user): needs no repo and no cargo once
 # `prep` has run. Its cell: tests/dist/t_s7_clean_user.sh.
 #
 #   The operator (an admin), from the repo:
@@ -11,7 +11,7 @@
 #     channel npm|pnpm|cask|install-sh install one way, check it, then the Full Disk Access steps
 #     uninstall CHANNEL                remove it again (run it again to finish an interrupted one;
 #                                      --operator-removed-grant only when its entry is gone)
-#     finish                           leave this user ready for the post-publish check (§5 step 6)
+#     finish                           leave this user ready for the post-publish check
 #
 # The wall: `prep` and `brew-after` refuse a user not in `admin`; every other subcommand refuses a
 # user in `admin`, the owner of /Users/Shared/sr-s7, or a missing /Users/Shared/sr-s7, with exit 3,
@@ -33,7 +33,7 @@ SIGS="HUP INT TERM QUIT ALRM USR1 USR2 XCPU XFSZ VTALRM PROF"
 S7_ID=com.lukaso.sheepr
 S7_DIR=/Users/Shared/sr-s7
 S7_LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-# pinned, measured 2026-10-02 (PHASE3.md S7)
+# pinned, measured 2026-10-02
 S7_BREW_TAG=7.0.7
 S7_BREW_SHA=1e7a927dc83fe9d2e8cc58d761d8ee0499e4c660164e68d6b9f70a705748d930
 S7_NODE=v24.9.0
@@ -321,7 +321,7 @@ s7_fetch() { # url sha256 out
 }
 s7_env() {
   cat <<'EOF'
-# written by s7-clean-user.sh tools: the clean-user leg's environment (PHASE3.md S7)
+# written by s7-clean-user.sh tools: the clean-user leg's environment
 export PATH="$HOME/npm-global/bin:$HOME/pnpm:$HOME/homebrew/bin:$HOME/.local/bin:$HOME/node/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1
 export HOMEBREW_TEMP="${TMPDIR:-/tmp}"
@@ -533,7 +533,7 @@ s7_cmd_finish() {
   rm -rf "$HOME/s7-reg" "$HOME/s7-serve"
   cp "$S7_DIR/smoke.sh" "$HOME/s7-smoke.sh" && chmod 755 "$HOME/s7-smoke.sh" || s7_die "cannot copy smoke.sh"
   grep -q HOMEBREW_CASK_OPTS "$HOME/s7-env.sh" || echo 'export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications"' >> "$HOME/s7-env.sh"
-  echo "s7: this user is ready for the post-publish check (§5 step 6): . ~/s7-env.sh, one channel at a time, ~/s7-smoke.sh"
+  echo "s7: this user is ready for the post-publish check: . ~/s7-env.sh, one channel at a time, ~/s7-smoke.sh"
 }
 
 [ -z "${SR_S7_LIB:-}" ] || return 0 2>/dev/null || exit 0

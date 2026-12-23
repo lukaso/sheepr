@@ -1,5 +1,5 @@
 #!/bin/sh
-# PHASE3.md S1: the universal release build under the hardened runtime. Built with the pinned
+# The universal release build under the hardened runtime. Built with the pinned
 # toolchain, --release --locked, for aarch64 and x86_64 with MACOSX_DEPLOYMENT_TARGET=12.0, joined
 # by lipo; both slices report minos 12.0 (D8). Bundled with the .dev ID and signed ad hoc with the
 # hardened runtime, it runs through scripts/lib/release-run.sh by a PATH-style symlink: --version,

@@ -1,10 +1,10 @@
 #!/bin/sh
-# PHASE3.md S2: `release.sh build vTAG` (unsigned) for real, on a tagged throwaway copy of this
+# `release.sh build vTAG` (unsigned) for real, on a tagged throwaway copy of this
 # repo: the checks, a fresh worktree of the tag, fresh CARGO_HOMEs per toolchain, the universal Mac
 # build (minos 12.0 on both slices) bundled with the .dev ID and archived (archive.sh check), the
 # two Linux binaries built offline in the pinned image (no PT_INTERP; they run in an empty image),
 # every artifact's --version naming the tag's commit, every recorded rustc the pinned one,
-# SHA256SUMS over the release files, MANIFEST.json. The steps run in the order of PHASE3.md D2 step 3
+# SHA256SUMS over the release files, MANIFEST.json. The steps run in release.sh's order
 # (the Linux fetch before the macOS compile, the Linux builds after the bundle), into a staging dir
 # that is renamed to the output dir: none is left. An existing output directory is refused. The
 # worktree is gone afterwards.
@@ -82,7 +82,7 @@ with=$(python3 -c 'import json, sys; m = json.load(open(sys.argv[1])); print(" "
 grep -q '^cat:' "$FX/log" && fail "the build log has a cat: line: $(grep '^cat:' "$FX/log" | head -2 | tr '\n' ' ')" || pass "the build log has no cat: line"
 grep -q "\"commit\": *\"$(g rev-parse v0.1.0-rc.1^{commit})\"" "$D/MANIFEST.json" && pass "the manifest names the commit" || fail "the manifest's commit"
 grep -q '"control": *false' "$D/MANIFEST.json" && pass "the manifest is not a control" || fail "the manifest's control flag"
-# the npm packages (PHASE3.md S5): four tarballs, the main one's launcher executable and its
+# the npm packages: four tarballs, the main one's launcher executable and its
 # optional dependencies pinned to this version, each platform one holding its executable
 nv=0.1.0-rc.1
 for p in sheepr sheepr-darwin-universal sheepr-linux-arm64 sheepr-linux-x64; do

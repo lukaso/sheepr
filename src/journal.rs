@@ -1,4 +1,4 @@
-//! The job journal (PHASE2.md §1 decisions 1-6, PLAN.md §3.5): the record `sweep` reads if this
+//! The job journal: the record `sweep` reads if this
 //! supervisor dies without killing its job.
 //!
 //! `$STATE/jobs/<boot-id>-<pidns>/<job-id>.journal`, JSON lines: a header (the job id, boot id,
@@ -272,7 +272,7 @@ impl Journal {
     /// Publish this job's journal (after the macOS SETEXEC, before the root runs). `required`:
     /// --require-journal (the caller says a failure; see `ready`).
     pub fn open(owner: &str, argv: &[OsString], required: bool) -> Journal {
-        // the phase-1 opt-out disables state outright (PHASE2.md §0.1)
+        // the phase-1 opt-out disables state outright
         if crate::seam_flag("SHEEPR_TEST_PHASE1") {
             return Journal::off("journal-disabled", "the phase-1 test environment disables it (SHEEPR_TEST_PHASE1)", required);
         }
@@ -464,7 +464,7 @@ impl Journal {
             }
         }
         if crate::seam_flag("SHEEPR_TEST_KILL_AFTER_ROOT_JOURNAL") {
-            unsafe { libc::raise(libc::SIGKILL) }; // raw signal site: this process (PHASE2.md §0.3)
+            unsafe { libc::raise(libc::SIGKILL) }; // raw signal site: this process
         }
     }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# A static npm registry (PHASE3.md S5 cell 18, S7's clean-user leg): static-registry.py DIR PORT SKIP TGZ-DIR
+# A static npm registry (cell 18, S7's clean-user leg): static-registry.py DIR PORT SKIP TGZ-DIR
 # For each .tgz in TGZ-DIR: a packument at DIR/<package name> whose one version is the tarball's
 # package.json, with dist.tarball http://127.0.0.1:PORT/t/<file> and the file's own sha1 and
 # sha512, and the file copied to DIR/t/. SKIP non-empty leaves the darwin package out. Served by
