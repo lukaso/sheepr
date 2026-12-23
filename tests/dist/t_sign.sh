@@ -142,7 +142,7 @@ grep -q '^notify ' "$S/calls" && fail "the control mode notified: $(grep '^notif
 : > "$FX/unlock.fail"; run u; rc=$?; rm -f "$FX/unlock.fail"
 [ $rc = 1 ] && ! grep -q notarytool "$S/calls" && [ "$(tail -1 "$S/calls")" = "security lock-keychain $KC" ] && grep -q 'was not unlocked' "$FX/out.u" \
   && pass "a failed unlock: stopped (1) before notarytool, the keychain locked, the unlock named" || fail "failed unlock: rc=$rc calls=$(tr '\n' ';' < "$S/calls")"
-# 2c. no notary keychain: stops before any keychain call, and says how to make one (four commands, for any Apple account)
+# 2c. no notary keychain: stops before any keychain call, and says how to make one (the commands, for any Apple account)
 mv "$KC" "$KC.away"; run m; rc=$?; mv "$KC.away" "$KC"
 [ $rc = 1 ] && ! grep -q -e 'keychain' -e notarytool -e '^codesign' "$S/calls" 2>/dev/null && notary_steps "$FX/out.m" \
   && pass "no notary keychain: stopped (1) before any keychain or signing call, the commands that make one named" || fail "missing keychain: rc=$rc $(tail -1 "$FX/out.m") calls=$(tr '\n' ';' < "$S/calls" 2>/dev/null)"

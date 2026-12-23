@@ -189,7 +189,7 @@ pub struct Args {
     pub grace: Duration,
     /// skip the kill when the root exits normally (a TERM still ends the job)
     pub leave_strays: bool,
-    /// no D9 hint
+    /// no kill report, and no hint when an INT or HUP came to sheepr alone and the command runs on
     pub quiet: bool,
     /// forward an INT to the root as well (callers that signal only the sheepr pid)
     pub forward_int_to_root: bool,
@@ -2001,8 +2001,8 @@ mod tests {
         assert_eq!(error_message(), "sheepr: the first failure");
     }
 
-    /// Durations take `ms`, `s`, `m`, `h` and `d` (a bare number is seconds), as the help screen
-    /// and its examples use them (`--timeout 5m`, `--older-than 10m`); anything else, a
+    /// Durations take `ms`, `s`, `m`, `h` and `d` (a bare number is seconds), as in the
+    /// help screen's example (`--timeout 5m`); anything else, a
     /// negative value and one past the cap are refused.
     #[test]
     fn durations_take_every_unit_the_help_uses() {

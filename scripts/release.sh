@@ -44,7 +44,7 @@
 # /dev/tty, their human confirmation before anything goes public (`publish` asks twice, `ship` once). That is a guard against mistakes
 # only: a pty passes it. `build --sign` asks for no tag, and its Developer ID
 # signing runs with no prompt in both modes: the gate against an unattended Apple submission is the
-# notary keychain's own password, asked for by sign.sh's unlock (D2 step 3); `--no-notarize` (a
+# notary keychain's own password, asked for by sign.sh's unlock; `--no-notarize` (a
 # marked control, never submitted) has no human input at all.
 #
 # Exit codes: 0 done; 1 a check failed or a step failed (ship and publish-npm: also a release done whose

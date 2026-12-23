@@ -10,16 +10,21 @@ fail() { echo "FAIL: $*"; FAILS=$((FAILS + 1)); }
 pass() { echo "ok: $*"; }
 finish() { [ "$FAILS" -eq 0 ] && { echo "PASS $(basename "$0")"; exit 0; }; echo "RED $(basename "$0"): $FAILS"; exit 1; }
 
-# notary_steps FILE: FILE holds the four commands that make the notary keychain, each on a line of its
-# own, with nothing of one maintainer's account in them, and says which password notarytool asks for
+# notary_steps FILE: FILE holds the five commands that make the notary keychain, each on a line of its
+# own, in order, with nothing of one maintainer's account in them; it says which password notarytool
+# asks for, and how to take the file off the search list (where a notarytool call that names no
+# keychain finds it)
 notary_steps() {
   nk_='"$HOME/Library/Keychains/sheepr-notary.keychain-db"'
-  for nl_ in "security create-keychain $nk_" "security set-keychain-settings -l -u -t 300 $nk_" \
+  np_=0
+  for nl_ in "security create-keychain $nk_" "security list-keychains -d user" "security set-keychain-settings -l -u -t 300 $nk_" \
     "xcrun notarytool store-credentials sheepr-notary --apple-id YOUR-APPLE-ID --team-id YOUR-TEAM-ID --keychain $nk_" \
     "security lock-keychain $nk_"; do
-    grep -qxF -- "  $nl_" "$1" || return 1
+    nn_=$(grep -nxF -- "  $nl_" "$1" | head -1 | cut -d: -f1)
+    [ -n "$nn_" ] && [ "$nn_" -gt $np_ ] || return 1
+    np_=$nn_
   done
-  grep -q 'app-specific password' "$1"
+  grep -q 'app-specific password' "$1" && grep -q 'take it off: security list-keychains -d user -s and every other file of the list' "$1"
 }
 
 # fx_dir: a fresh fixture directory, removed at exit.

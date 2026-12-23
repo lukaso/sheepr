@@ -1,6 +1,5 @@
 //! Phase-2 P8: `--inherit-terminal-permissions`, `doctor`, the D10 start warning, `--version`.
 //!
-//!
 //! The inherit-mode cells run under T: a test-made fixture that is responsible for
 //! itself and runs each "tab" as its own child, so the job's responsible process is T, never the
 //! operator's terminal. A mutant that widens R to the supervisor's responsible process then

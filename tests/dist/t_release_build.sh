@@ -35,7 +35,7 @@ echo "expect commit $short; the build said: $(grep '^release: building' "$FX/log
 D=$out/v0.1.0-rc.1-unsigned
 st=$(sed -n 's/^release: step: //p' "$FX/log" | tr '\n' '|')
 [ "$st" = "the compiler|the Linux images|the Linux fetch|the macOS compile|the macOS bundle|the Linux builds (offline)|install.sh, the checksums, the cask, the npm packages|the manifest, then the rename|" ] \
-  && pass "the steps ran in the order of D2 step 3" || fail "the steps: $st"
+  && pass "the steps ran in release.sh's order" || fail "the steps: $st"
 [ "$(ls -A "$out" | tr '\n' ' ')" = "v0.1.0-rc.1-unsigned " ] && pass "the staging dir was renamed to the output dir (none left)" || fail "the output root holds: $(ls -A "$out" | tr '\n' ' ')"
 for f in sheepr-macos-universal.tar.gz sheepr-linux-aarch64 sheepr-linux-x86_64 SHA256SUMS MANIFEST.json sheepr.rb; do
   [ -s "$D/$f" ] && pass "$f made" || fail "$f missing"

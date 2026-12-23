@@ -3313,6 +3313,14 @@ tagdel() { grep -n -E -e 'push +(--delete|-d)( |$)' -e '(^|[] "'"'"'`(])\+?:refs
 printf '%s\n' 'delete it with `git push --delete origin v0.1.0`' '  git push -d origin v0.1.0' '  git push origin :refs/tags/v0.1.0' > "$FX/planted.md"
 [ "$(tagdel "$FX/planted.md" | grep -c .)" = 3 ] && pass "control: the three planted deletions are caught" || fail "control: caught $(tagdel "$FX/planted.md" | grep -c .) of 3"
 printf '%s\n' '  set -- "$tagobj:refs/tags/$tag"' > "$FX/planted.md"; [ -z "$(tagdel "$FX/planted.md")" ] && pass "control: a push refspec of the tag object is not a deletion" || fail "control: the push refspec is counted"
+# --- no tracked file but CHANGELOG.md names one of the five working papers that were taken out: a
+# reader could not open it (the variable SHEEPR_TEST_PHASE1 is no paper, nor is a script's PLAN argument)
+gone_re='(^|[^A-Za-z0-9_])(PHASE[123]([^A-Za-z0-9_]|$)|PLAN([.]md|.s | §| cell))|S2-FIXE[S]'
+gp=$(/usr/bin/git -C "$SR_ROOT" grep -n -I -E -e "$gone_re" -- . ':!CHANGELOG.md'); r=$?
+[ $r = 1 ] && [ -z "$gp" ] && pass "no tracked file names a paper that was taken out" || fail "a paper that was taken out is named (git grep $r): $(printf '%s\n' "$gp" | head -5 | cut -c1-160 | tr '\n' '|')"
+printf '%s\n' "(PLA""N.md §3.1)" "PLA""N §3.0" "update PLA""N cell 17" "PLA""N's examples" "(PHASE""1.md)" "stated in PHASE""2, here" "PHASE""3 §1" "S2-""FIXES.md" > "$FX/papers"
+printf '%s\n' 'SHEEPR_TEST_PHASE1=1' '--validate PLAN refuses' 'a phase-2 source' > "$FX/nopapers"
+[ "$(grep -c -E -e "$gone_re" "$FX/papers")" = 8 ] && ! grep -q -E -e "$gone_re" "$FX/nopapers" && pass "control: each of eight spellings is caught; the variable and the argument are not" || fail "control: the papers' pattern: $(grep -v -E -e "$gone_re" "$FX/papers" | tr '\n' '|') $(grep -E -e "$gone_re" "$FX/nopapers" | tr '\n' '|')"
 
 # --- t_publish_dry's refusals before anything is public, under ship (C3): no push, no upload, no
 # POST; the build moved aside (each check of publish_check also has its own row in t_publish_dry), but
