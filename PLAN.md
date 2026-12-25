@@ -297,7 +297,7 @@ The responsibility calls are private SPI. They are exported, and Apple's own too
 - **The build never sees a secret (round 7).** The cargo build runs in a job with no secrets and uploads the unsigned artifacts. A separate job in the `release` environment only downloads, signs and notarizes them. So no dependency's `build.rs` or proc-macro runs while the signing keychain is unlocked.
 - **npm publishes by OIDC trusted publishing** (no stored token). The Homebrew tap push uses a fine-grained token stored only in the `release` environment.
 - **The `release` environment's deployment rule** allows only tags `v*`. **Every third-party action is pinned by commit SHA.**
-- **Free CI:** GitHub Actions is free for public repositories on standard runners, so the billing block on liveapp's CI does not apply here (§6's platform-matrix note predates the Q3 decision).
+- **Free CI:** GitHub Actions is free for public repositories on standard runners, so cost is no reason against it here (§6's platform-matrix note predates the Q3 decision).
 
 ## 6. Tests
 
@@ -371,7 +371,7 @@ TDD per the global rules. Every cell that claims sheepr **catches** something ha
 
 **Stress:** cell 3, 10 000 runs, the checker after the root is reaped. **0 lost** with the supervisor-responsible design. The root-disclaim mutant must lose more than 0 in the same run.
 
-**Platform matrix** (local `./test-all`, because GitHub Actions is blocked by billing):
+**Platform matrix** (local `./test-all`, not GitHub Actions):
 
 | Target | Where |
 |---|---|
@@ -393,7 +393,7 @@ TDD per the global rules. Every cell that claims sheepr **catches** something ha
 | **1. Core** | `run`, the kill on every exit, signals and job control, `kill <pid>` (proved members, `--dry-run`); cells 1–12, 16, 20–24, 27, 28 (proved part), the no-setup safety cells; safety cells: sibling command, `\| tee` partner, two concurrent jobs, another user, the caller's shell and ancestors, the wrong-freeze rollback, the pidfd `ENOSYS` path | green on the Mac and both Docker arches; every control and mutant **that applies to the platform** red |
 | **2. Caps + journal + registration + orphans** | caps, `--status-fd`, journal, registration, `sweep`, `ps`, `kill <job>`, suspects and the hand-over in `kill <pid>`, `strays`, `doctor`, `--inherit-terminal-permissions`; cells 13–15, 17, 19, 25, 26, 28 (suspects), 29–31; safety cells: registration spoof, a non-member registers, `--inherit-terminal-permissions` other tab, the journal cells (wrong identity, other boot, other pid namespace) | as above (registration cells and mutants are macOS-only) |
 | **3. Ship** | releases (Linux: 2 static binaries; macOS: `Sheepr.app`, universal, Developer ID-signed + notarized; checksums), `install.sh`, a Homebrew **cask** in `lukaso/tap`, npm `sheepr` installing its own bundle copy and a PATH link whose process is the bundle executable (cell 18), the README with the agent snippet (§10.6), the agent first-use eval (§10.9) | clean container, clean Mac user, the distribution cell; a grant survives an upgrade (install v1, grant, install v2, protected read works); **the grant holds through the PATH symlink** (moved from phase 1 by the operator, 2026-09-27: it needs the signed release bundle; its control is an ad-hoc build that must be denied; amended 2026-09-28, PHASE3.md S7: the same signed bundle with its grant switched off must be denied, since an ad-hoc build with the release ID would switch off the real grant); the first-use eval passes |
-| **4. Adopt** (each its own plan) | 1: the ccwho harness. 2: liveapp `check.sh`, the pty runner, the vitest gate. 3: a `sheepr` backend in `reap-detect.ts` between cgroupfs and `none`. 4: `sweep --owner liveapp` at startup. 5: a **standard install for the liveapp fleet** (the container image and `liveapp init` provision sheepr). | each adoption proves its own escape cell red before and green after |
+| **4. Adopt** (each its own plan) | Other projects start to use sheepr, one at a time: test harnesses first, then long-running tools (`sweep --owner NAME` at their start), then a standard install. | each adoption proves its own escape cell red before and green after |
 
 ### 7.1 Phase 0 result (2026-09-25): gate PASSED
 
@@ -450,7 +450,7 @@ TDD per the global rules. Every cell that claims sheepr **catches** something ha
 1. **Platforms:** DECIDED 2026-09-25 (operator): Linux + macOS for v1.
 2. **Kill strays at every job end:** DECIDED 2026-09-25 (operator): yes by default; `--leave-strays` for tools that start a helper on purpose (Gradle daemon, `sccache`, `docker compose up -d`).
 3. **Repo:** DECIDED 2026-09-25 (operator): public, `lukaso/sheepr`; the operator has an Apple Developer account. The release pipeline never exposes the signing identity to forks (§5.1).
-4. **Adoption order:** DECIDED 2026-09-25 (operator): ccwho's mutant harness first, then liveapp (check.sh, the pty runner, the vitest gate, the reap backend), then a **standard install for the liveapp fleet** (the container image and `liveapp init` provision it).
+4. **Adoption order:** DECIDED 2026-09-25 (operator): test harnesses first, then long-running tools, then a standard install.
 5. **Private macOS SPI:** DECIDED 2026-09-25 (operator): accepted, with the loud fallback and `doctor` report of §4.3.
 6. **TCC default:** DECIDED 2026-09-25 (operator): accepted. By default a macOS job does not inherit the terminal's privacy permissions (strong tracking); the start warning names the fix; the grant survives upgrades via the signed bundle; `--inherit-terminal-permissions` is the escape hatch.
 7. **Signing:** DECIDED 2026-09-25 (DevEx D12, reopened): Developer ID-signed and notarized `Sheepr.app`; Homebrew as a cask.
